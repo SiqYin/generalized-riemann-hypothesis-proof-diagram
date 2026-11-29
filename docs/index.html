@@ -2,15 +2,42 @@
 <title>Generalized Riemann Hypothesis — Proof Diagram</title><meta name="description" content="Riemann hypothesis proof, in natural language and readable on one page: a one-page diagram of the Generalized Riemann Hypothesis proof, linked section by section to the source proof.">
 <style>body{font-family:system-ui,sans-serif;background:#fbfcfe;color:#17202b;text-align:center;padding:48px 20px}a{display:inline-block;margin:6px;border:1.5px solid #7ea6d8;background:#e8f0fb;border-radius:20px;padding:8px 18px;color:#17202b;text-decoration:none}</style></head>
 <body><h1>Generalized Riemann Hypothesis — Proof Diagram</h1><p>Detecting your region to choose a language… / 正在根据你的 IP 选择语言…</p>
-<p><a href="en/">English</a><a href="zh-cn/">简体中文</a><a href="zh-tw/">繁體中文</a><a href="ja/">日本語</a><a href="fr/">Français</a><a href="de/">Deutsch</a></p>
+<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a></p>
+<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO/TW→繁體, JP→ja) &nbsp;⑤ English</p>
 <script>
 (function(){
- var saved=localStorage.getItem('grh-lang'); if(saved){location.replace(saved+'/');return;}
+ function go(l){location.replace(l+'/');}
+ document.querySelectorAll('[data-lang]').forEach(function(a){a.addEventListener('click',function(){localStorage.setItem('grh-lang',a.dataset.lang);});});
+ // 1) Saved manual choice wins.
+ var saved=localStorage.getItem('grh-lang'); if(saved){go(saved);return;}
+ // 2) Browser/device system language: first listed language that we offer wins, IP layer is skipped.
+ function sysLang(l){l=(l||'').toLowerCase(); if(!l)return null;
+   if(l==='zh-cn'||l==='zh-sg'||l==='zh-my'||l.startsWith('zh-hans'))return 'zh-cn';
+   if(l==='zh-tw'||l==='zh-hk'||l==='zh-mo'||l.startsWith('zh-hant'))return 'zh-tw';
+   if(l==='zh')return 'zh-cn';
+   if(l.startsWith('ja'))return 'ja'; if(l.startsWith('fr'))return 'fr';
+   if(l.startsWith('de'))return 'de'; if(l.startsWith('en'))return 'en'; return null;}
+ var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];
+ for(var i=0;i<langs.length;i++){var m=sysLang(langs[i]); if(m){go(m);return;}}
+ // 3) VPN check (before IP-country routing): a flagged VPN/proxy/Tor exit, or a China timezone
+ //    combined with a non-China exit IP, routes to Simplified Chinese.
+ // 4) Otherwise route by IP country; 5) default English.
  var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'zh-tw',MO:'zh-tw',TW:'zh-tw',JP:'ja'};
- function go(cc){location.replace((MAP[cc]||'en')+'/');}
- function byLang(){var l=(navigator.language||'en').toLowerCase();go(l.startsWith('fr')?'FR':l.startsWith('de')?'DE':l.startsWith('ja')?'JP':l==='zh-cn'?'CN':l.startsWith('zh')?'TW':'US');}
- var done=false; var t=setTimeout(function(){if(!done){done=true;byLang();}},3000);
- fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{if(!done){done=true;clearTimeout(t);go(d.country_code||'');}})
- .catch(function(){fetch('https://ipwho.is/').then(r=>r.json()).then(d=>{if(!done){done=true;clearTimeout(t);go(d.country_code||'');}}).catch(function(){if(!done){done=true;clearTimeout(t);byLang();}});});
+ var done=false; function once(f){if(!done){done=true;f();}}
+ var t=setTimeout(function(){once(function(){go('en');});},4000);
+ function byCountry(cc){go(MAP[cc]||'en');}
+ function tzSuspect(cc){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+   return tz==='Asia/Shanghai'&&cc&&['CN','HK','MO','TW'].indexOf(cc)<0;}catch(e){return false;}}
+ fetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){
+   var cc=d.country_code||''; var sec=d.security||{};
+   if(sec.vpn||sec.proxy||sec.tor||tzSuspect(cc)){once(function(){clearTimeout(t);go('zh-cn');});}
+   else{once(function(){clearTimeout(t);byCountry(cc);});}
+ }).catch(function(){
+   fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(d){
+     var cc=d.country_code||'';
+     if(tzSuspect(cc)){once(function(){clearTimeout(t);go('zh-cn');});}
+     else{once(function(){clearTimeout(t);byCountry(cc);});}
+   }).catch(function(){once(function(){clearTimeout(t);go('en');});});
+ });
 })();
 </script><noscript><p>Please choose a language above.</p></noscript></body></html>
