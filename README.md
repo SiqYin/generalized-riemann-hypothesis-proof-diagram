@@ -1,3 +1,5 @@
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md)
+
 # Generalized Riemann Hypothesis — Proof Diagram
 
 ## 🙏 Acknowledgements & Source
@@ -14,18 +16,15 @@ Upstream chain of credit: natural-language exposition by [sdyy1990/riemann-hypot
 
 **Website:** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/ (also set in this repository's *About → Website*)
 
-The hosted page presents the one-page proof diagram in **6 languages** — English, 简体中文, 繁體中文, 日本語, Français, Deutsch. A gateway page detects the visitor's country from their IP address (client-side, because GitHub Pages is static) and routes them automatically:
+The hosted page presents the one-page proof diagram in **6 languages** — English, 简体中文, 繁體中文, 日本語, Français, Deutsch. The gateway routes each visitor automatically, in this priority order (client-side, because GitHub Pages is static):
 
-| Visitor IP country | Language |
-|---|---|
-| France | Français |
-| Germany, Austria | Deutsch |
-| Mainland China | 简体中文 |
-| Hong Kong, Macau, Taiwan | 繁體中文 |
-| Japan | 日本語 |
-| All other regions | English |
+1. **Saved manual choice** — a language the visitor previously picked always wins.
+2. **Browser/device system language** — if any preferred system language is one of the six offered (English, 中文, 日本語, Français, Deutsch), the visitor goes straight to it (简体 for `zh-CN`/`zh-Hans`, 繁體 for `zh-TW`/`zh-HK`/`zh-Hant`, etc.) and the IP layer is skipped entirely.
+3. **VPN detection** — if the connection is detected as VPN/proxy/Tor (IP-intelligence flags, or a mainland-China timezone combined with a non-China exit IP), the visitor is routed to **简体中文**, before any IP-country routing.
+4. **IP country** — France → Français; Germany, Austria → Deutsch; Mainland China → 简体中文; Hong Kong, Macau, Taiwan → 繁體中文; Japan → 日本語.
+5. **Default** — all other cases → English.
 
-A manual language switcher is on every page and always overrides the automatic routing (the choice is remembered).
+A manual language switcher is on every page and always overrides the automatic routing (the choice is remembered). Note: on a purely static host, VPN detection is best-effort — a well-disguised VPN exit may not be flagged.
 
 ## 🗺️ What is on the diagram
 
