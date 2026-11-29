@@ -2,7 +2,7 @@
 # Hand-written generator: one source -> gateway + 6 language diagram pages.
 # Links: every diagram part links to the matching section of the upstream proof
 # (sdyy1990/riemann-hypothesis, GRH_Proof_EN.md / GRH_Proof_ZH.md).
-import os, json
+import os, json, re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "docs")
 UP = "https://github.com/sdyy1990/riemann-hypothesis/blob/main/"
@@ -73,6 +73,18 @@ def wrap_boxes(html, urls, label):
         i = k
     return "".join(out)
 
+def strip_rtl_h3(html):
+    """RTL pages: drop the leading section-number prefix of a box heading when the
+    heading already carries the number in its theorem label (e.g. '2.1 Mellin ·
+    Thm 2.1'), so the number is not shown twice at both ends of the RTL line."""
+    def rep(m):
+        inner = m.group(1)
+        mm = re.match(r'^\s*(\d+(?:[.–\-]\d+)*)\s+', inner)
+        if mm and re.search(r'\d', inner[mm.end():]):
+            return '<h3>' + inner[mm.end():] + '</h3>'
+        return m.group(0)
+    return re.sub(r'<h3>(.*?)</h3>', rep, html)
+
 def page(lang, L):
     doc = EN_DOC if DOCLANG[lang]=="en" else ZH_DOC
     A = ANCH[DOCLANG[lang]]
@@ -82,6 +94,7 @@ def page(lang, L):
     for i,(sec,title,html) in enumerate(steps):
         secs = ["s5","s6","s7"] if sec == "s5" else [sec]  # pillars step: box A->§5, B->§6, C->§7
         urls = [f"{doc}{A[s]}" for s in secs]
+        if lang in RTL: html = strip_rtl_h3(html)
         blocks.append(f'<div class="stage"><div class="no">{i}</div><h2>{title}</h2><div class="line"></div></div>' + wrap_boxes(html, urls, L["src"]))
     body = '\n<div class="arrow">▼</div>\n'.join(blocks) + f'\n<div class="arrow">▼</div>\n<a class="boxlink" href="{doc}{A["s4"]}" target="_blank" rel="noopener" title="📖 {L["src"]}"><div class="final"><h3>{L["final_t"]}</h3><p>{L["final"]}</p></div></a>'
     dirattr = ' dir="rtl"' if lang in RTL else ''
@@ -329,7 +342,7 @@ LOCALES["es"] = {
  "foot":"Fuentes: números de teoremas, fórmulas y constantes verificados contra sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7; origen lsernau/grh-lean @ 72fead10. Errores evitados: la desigualdad maestra es m·rem (no mS); la cobertura es (1−4/b²). Página reconstruida a mano.",
 }
 LOCALES["yue"] = {
- "title":"廣義黎曼猜想（GRH）· 一圖流證明圖（粵語版）",
+ "title":"廣義黎曼猜想（GRH）· 一圖流證明圖",
  "desc":"黎曼猜想證明嘅自然語言可讀版：一張圖睇晒廣義黎曼猜想證明全流程，每一部分都連結去原證明對應文段。",
  "sub":"依 sdyy1990/riemann-hypothesis（自然語言證明 §§1–7）重構 · 上游形式化：lsernau/grh-lean @ 72fead10 · 箭頭 = 邏輯依賴，由上到下讀晒就係成條鏈",
  "warn":"<b>正確性邊界（請先睇）：</b>呢張圖忠實呈現嘅係<b>嗰個倉庫所聲稱嘅證明鏈</b>，唔等於獨立複核。倉庫自己講明：自然語言文本係由 LLM 生成、<b>未經人類數學家審校、唔作任何保證</b>；佢話唯一經嚴格檢驗嘅，係底層 Lean 4 代碼通過 Lean 內核（只用 propext、Classical.choice、Quot.sound 三條公理，無 sorry），仲有 con-leche 重放同 803 檔案從源碼構建記錄。唔好淨係憑呢張圖就斷言 GRH 喺傳統同行評審意義上已經證明咗。",
