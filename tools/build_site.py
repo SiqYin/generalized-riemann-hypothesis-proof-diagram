@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+# Hand-written generator: one source -> gateway + 6 language diagram pages.
+# Links: every diagram part links to the matching section of the upstream proof
+# (sdyy1990/riemann-hypothesis, GRH_Proof_EN.md / GRH_Proof_ZH.md).
+import os, json
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "docs")
+UP = "https://github.com/sdyy1990/riemann-hypothesis/blob/main/"
+EN_DOC = UP + "GRH_Proof_EN.md"
+ZH_DOC = UP + "GRH_Proof_ZH.md"
+
+ANCH = {
+ "en": {"s1":"#1-introduction-and-main-results",
+        "s2":"#2-analytic-reduction-weighted-prime-power-remainders-and-the-one-sided-zero-free-criterion",
+        "s3":"#3-admissible-data-cyclotomic-cm-fields-and-twisted-lattice-height-theory",
+        "s4":"#4-the-three-core-arithmetic-theorems-and-closure-of-the-main-proof",
+        "s5":"#5-proof-of-theorem-a-derivative-divisibility-seesaw-identity-elementary-divisors-and-archimedean-size",
+        "s6":"#6-proof-of-theorem-b-spectral-second-moment-and-global-large-sieve",
+        "s7":"#7-proof-of-theorem-c-chain-determinant-single-step-comparison-operators-and-galois-congruences"},
+ "zh": {"s1":"#1-引言与主要结果",
+        "s2":"#2-解析归约加权素数幂余项与单侧零点判准",
+        "s3":"#3-容许数据分圆-cm-域与扭转格高度理论",
+        "s4":"#4-三大核心算术定理与主证明闭合",
+        "s5":"#5-定理-a-的证明导数整除跷跷板恒等式初等因子与阿基米德尺寸",
+        "s6":"#6-定理-b-的证明谱二阶矩与整体大筛法",
+        "s7":"#7-定理-c-的证明链行列式单步比较算子与伽罗瓦同余"},
+}
+# which proof doc each site language links to
+DOCLANG = {"en":"en","fr":"en","de":"en","ja":"en","zh-cn":"zh","zh-tw":"zh"}
+LANGS = [("en","English"),("zh-cn","简体中文"),("zh-tw","繁體中文"),("ja","日本語"),("fr","Français"),("de","Deutsch")]
+
+CSS = """
+*{box-sizing:border-box;margin:0;padding:0}body{background:#eef1f5;font-family:system-ui,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;color:#17202b}
+.page{max-width:1560px;margin:0 auto;background:#fbfcfe;padding:28px 30px 22px}h1{font-size:32px}.sub{color:#526173;font-size:15px;margin-top:4px}
+.warn{margin-top:12px;background:#fff4e5;border:1.5px solid #d9930d;border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.55}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.nav a{border:1.5px solid #7ea6d8;background:#e8f0fb;color:#17202b;border-radius:20px;padding:4px 13px;text-decoration:none;font-size:14px}.nav a.on{background:#24425f;color:#fff}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}@media(max-width:900px){.dual,.tri{grid-template-columns:1fr}}
+.box{border-radius:10px;padding:12px 14px;border:1.5px solid}.box h3{font-size:19px;margin-bottom:6px}.box p,.box li{font-size:14.5px;line-height:1.5}.box ul{padding-left:18px}
+.known{background:#e8f0fb;border-color:#7ea6d8}.build{background:#fff3d6;border-color:#d9a83e}.mid{background:#e2f4e6;border-color:#5da873;text-align:center}.final{background:#efe7fb;border:2.5px solid #7a5fc0;border-radius:12px;padding:14px;text-align:center}.final h3{font-size:22px}
+.arrow{text-align:center;font-size:22px;color:#5b718c;padding:5px 0}.stage{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.stage .no{background:#24425f;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.stage h2{font-size:21px}.stage .line{flex:1;height:2px;background:#b9c7d8}
+.formula{font-family:Georgia,serif;background:#fff;border:1px dashed #93a9c4;border-radius:8px;padding:7px 10px;margin:7px 0;font-size:15px;text-align:center}
+.src{display:inline-block;margin-top:8px;font-size:13px}.foot{margin-top:12px;font-size:12.5px;color:#5a6a7f;line-height:1.6;border-top:1px solid #ccd6e2;padding-top:8px}a{color:#1b5cb8}
+"""
+
+def page(lang, L):
+    doc = EN_DOC if DOCLANG[lang]=="en" else ZH_DOC
+    A = ANCH[DOCLANG[lang]]
+    def src(sec, label=None):
+        return f'<a class="src" href="{doc}{A[sec]}" target="_blank" rel="noopener">📖 {label or L["src"]} ↗</a>'
+    nav = "".join(f'<a class="{"on" if c==lang else ""}" href="../{c}/" data-lang="{c}">{n}</a>' for c,n in LANGS)
+    steps = L["steps"]  # list of (sec, title, html)
+    blocks = []
+    for i,(sec,title,html) in enumerate(steps):
+        extra = ""
+        if sec == "s5":  # pillars step: link each pillar to its own section (§5/§6/§7)
+            extra = f' <a class="src" href="{doc}{A["s6"]}" target="_blank" rel="noopener">📖 §6 ↗</a> <a class="src" href="{doc}{A["s7"]}" target="_blank" rel="noopener">📖 §7 ↗</a>'
+        blocks.append(f'<div class="stage"><div class="no">{i}</div><h2>{title}</h2><div class="line"></div></div>{html}{src(sec)}{extra}<div class="arrow">▼</div>')
+    body = "\n".join(blocks[:-1]) + f'\n<div class="final"><h3>{L["final_t"]}</h3><p>{L["final"]}</p>{src("s4")}</div>'
+    return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{L['title']}</title><meta name="description" content="{L['desc']}"><link rel="stylesheet" href="../assets/style.css"></head><body><div class="page">
+<nav class="nav">{nav}</nav><h1>{L['title']}</h1><div class="sub">{L['sub']}</div><div class="warn">{L['warn']}</div>
+{body}<div class="foot">{L['foot']}</div></div>
+<script>document.querySelectorAll('[data-lang]').forEach(a=>a.addEventListener('click',()=>localStorage.setItem('grh-lang',a.dataset.lang)));</script>
+</body></html>"""
+
+GATEWAY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generalized Riemann Hypothesis — Proof Diagram</title><meta name="description" content="Riemann hypothesis proof, in natural language and readable on one page: a one-page diagram of the Generalized Riemann Hypothesis proof, linked section by section to the source proof.">
+<style>body{font-family:system-ui,sans-serif;background:#fbfcfe;color:#17202b;text-align:center;padding:48px 20px}a{display:inline-block;margin:6px;border:1.5px solid #7ea6d8;background:#e8f0fb;border-radius:20px;padding:8px 18px;color:#17202b;text-decoration:none}</style></head>
+<body><h1>Generalized Riemann Hypothesis — Proof Diagram</h1><p>Detecting your region to choose a language… / 正在根据你的 IP 选择语言…</p>
+<p><a href="en/">English</a><a href="zh-cn/">简体中文</a><a href="zh-tw/">繁體中文</a><a href="ja/">日本語</a><a href="fr/">Français</a><a href="de/">Deutsch</a></p>
+<script>
+(function(){
+ var saved=localStorage.getItem('grh-lang'); if(saved){location.replace(saved+'/');return;}
+ var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'zh-tw',MO:'zh-tw',TW:'zh-tw',JP:'ja'};
+ function go(cc){location.replace((MAP[cc]||'en')+'/');}
+ function byLang(){var l=(navigator.language||'en').toLowerCase();go(l.startsWith('fr')?'FR':l.startsWith('de')?'DE':l.startsWith('ja')?'JP':l==='zh-cn'?'CN':l.startsWith('zh')?'TW':'US');}
+ var done=false; var t=setTimeout(function(){if(!done){done=true;byLang();}},3000);
+ fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{if(!done){done=true;clearTimeout(t);go(d.country_code||'');}})
+ .catch(function(){fetch('https://ipwho.is/').then(r=>r.json()).then(d=>{if(!done){done=true;clearTimeout(t);go(d.country_code||'');}}).catch(function(){if(!done){done=true;clearTimeout(t);byLang();}});});
+})();
+</script><noscript><p>Please choose a language above.</p></noscript></body></html>"""
+
+LOCALES = {}
+LOCALES["en"] = {
+ "title":"Generalized Riemann Hypothesis (GRH) — One-Page Proof Diagram",
+ "desc":"Riemann hypothesis proof in readable natural language: a one-page diagram of the full GRH proof, every part linked to the source proof section.",
+ "sub":"Rebuilt from sdyy1990/riemann-hypothesis (natural-language proof §§1–7) · upstream formalization: lsernau/grh-lean @ 72fead10 · arrows = logical dependence, read top to bottom",
+ "warn":"<b>Correctness boundary:</b> this diagram presents the proof chain <b>as claimed by the upstream repository</b>; it is not an independent verification. The upstream repo states its natural-language text is LLM-generated, <b>not reviewed by a human mathematician, with no guarantee</b>; it states the only rigorously checked part is the underlying Lean 4 code passing the Lean kernel (only propext, Classical.choice, Quot.sound; no sorry), with con-leche replay and 803-file from-source build records. Do not treat this page alone as proof that GRH is settled in the peer-reviewed sense.",
+ "src":"Read this section in the original proof",
+ "steps":[
+  ("s1","Goal & first reduction: critical line ⇐ right half-plane non-vanishing",
+   '<div class="dual"><div class="box known"><h3>Theorem 1.1 · Dirichlet GRH</h3><p>For every N≥1 and every character χ mod N, every zero of L(s,χ) in 0&lt;Re s&lt;1 has Re s = 1/2.</p><h3>Theorem 1.2 · Riemann RH</h3><p>ζ(s)=0, s≠1, s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>Proposition 1.3 · Functional equation</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0, so non-vanishing for both Re s&gt;1/2 and Re(1−s)&gt;1/2 squeezes Re s = 1/2. ζ is the L-function of the trivial character mod 1.</p><div class="formula">Suffices to prove ★: Re s &gt; 1/2, (χ≠1 or s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","Analytic reduction (§2): zeros ⟹ a one-sided bound on a prime remainder",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · Thm 2.1</h3><p>λ<sub>d,q</sub>(n)=Λ(n)(1−χ<sub>K</sub>(n))·1<sub>n≡1(q)</sub>; R<sub>q</sub> is the weighted prime-power remainder. The Laplace transform of R<sub>q</sub> has at most simple poles whose residues are differences of zero-orders of the entire L-functions E<sub>ψ</sub> and E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 Twist separation + Landau · Lemma 2.2</h3><p>A large-sieve zero-density estimate lets one choose d so that all twists E<sub>χχ<sub>K</sub></sub> are zero-free in the rectangle — residues become ≥0 with <b>no prior “no real zero” assumption</b>. Landau’s one-sided lemma then turns a one-sided bound into holomorphicity.</p></div><div class="box build"><h3>2.4–2.5 Baseline decay · Thm 2.5</h3><p>|R<sub>q</sub>(e<sup>v</sup>)−R<sub>q</sub>(e<sup>u</sup>)|≤26(v−u) and |R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> for every B — only logarithmic, <b>not enough</b>; a power saving is needed.</p></div></div><div class="box mid"><p><b>Theorem 2.3 · One-sided criterion:</b> if R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> eventually for <b>every</b> prime d≡d₀ (mod q₀), then L(ρ,ψ)≠0 for Re ρ&gt;β. So everything reduces to proving R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","The arena (§3): admissible data over a cyclotomic CM field",
+   '<div class="tri"><div class="box build"><h3>3.1 Parameters & scales · Thm 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>Behrend’s spherical construction gives the sparse set Φ<sub>b</sub>; Siegel–Walfisz window primes + class-group pigeonhole give the levels M and N.</p></div><div class="box known"><h3>Spaces, group, and where R hides · §4.1</h3><p>Source V<sub>X</sub>, ramified V<sub>X</sub><sup>ram</sup>, integral V<sub>X</sub><sup>int</sup>; target V<sub>Y</sub>, d<sub>T</sub>=dim V<sub>Y</sub>; G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>; normalized Poincaré maps 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 Twisted-lattice product formula</h3><p>Colength calculus + Hadamard/Fischer bounds give, for any completed basis (y,z):</p><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>Error scales: ℰ=fa log³b, ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","The three pillars (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>Theorem A · §5 — Spanning (upper bound)</h3><p>Integral forms with ‖Θ₁(𝒫<sub>s</sub>φ)‖² ≤ exp(ℳ − m·rem + ℒ) span V<sub>X</sub><sup>ram</sup>; ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. Via CM formal-group derivative divisibility (gains γ<sub>ℓ</sub>), the iterated seesaw identity (gains cancel exactly), elementary divisors of scaled Hecke operators, and Archimedean size.</p></div><div class="box build"><h3>Theorem B · §6 — Coverage</h3><p>d<sub>T</sub>&gt;0 and some S⊂G has |S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) while covering ≥ (1 − 4/b²)d<sub>T</sub> dimensions. Via multiplicity equality, large spectral gap + Bessel packing, Petersson unfolding, the Kloosterman/Poisson large sieve, near-isometry and Wolsey greedy covering (2/b² greedy + 2/b² restriction to ram).</p></div><div class="box build"><h3>Theorem C · §7 — Lower bound</h3><p>Independent y with n ≥ (1−4/b²)d<sub>T</sub>, cov(y)≤c, ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. Via Siegel–Weil exchange + chain-determinant factorization, comparison operators U<sub>ϑ</sub> killing false lifts and injecting −dir, Galois trace splitting, the Ribet/Taylor–Wiles denominator bridge (Thm 7.4) and Selmer descent + Kisin modules giving a regular twist family (Thm 7.5).</p></div></div>'),
+  ("s4","The squeeze (§4.3): the huge height ℳ cancels identically",
+   '<div class="box build"><div class="formula">A+B basis: cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀, I₀=10 log(1+2b²)ℰ<br>C: d<sub>T</sub>(ℳ−3ℒ) ≤ n(ℳ+ℒ) − n(m·rem) + 2d<sub>T</sub>I₀ ⟹ d<sub>T</sub>ℳ cancels</div><p style="text-align:center"><b>Theorem 4.2 · Master inequality (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","Recovering the remainder (§4.3): power saving",
+   '<div class="box build"><h3>Theorem 4.3 · One-sided prime remainder bound</h3><p>With δ=min(1/200, ε/7) and B≥24/δ in Thm 2.5, the terms at x₁ are ≤x<sup>−2</sup>; Prop 4.1 + (*) give at integers R<sub>q₀</sub>(x) ≤ C x<sup>−1/2+6δ</sup>, and Lipschitz slow variation extends it to real y:</p><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> for all large y (one-sided — all Thm 2.3 needs)</div></div>'),
+  ("s1","Final closure (§§4.3 + 1.2)",
+   '<div class="box build"><p>Modulus upgrade q₀=18480q, d₀=q₀/2−1: Thm 4.3 gives R<sub>q₀</sub>(y)≤y<sup>β−1</sup> for every d≡d₀ (mod q₀) ⟹ Thm 2.3 gives L(ρ,χ̃)≠0 ⟹ Euler factors give L(ρ,χ)≠0, i.e. ★. Then Proposition 1.3 closes both theorems.</p></div>'),
+ ],
+ "final_t":"Final goal · Theorem 1.1 Dirichlet GRH + Theorem 1.2 Riemann RH",
+ "final":"★ + Proposition 1.3 (functional-equation squeeze) ⟹ every critical-strip zero satisfies Re s = 1/2, including the RH for ζ(s).",
+ "foot":"Sources & verification: theorem numbers, formulas and constants checked against sdyy1990/riemann-hypothesis, GRH_Proof_EN.md / GRH_Proof_ZH.md §§1–7 and its README; upstream lsernau/grh-lean @ 72fead102f663d5c7a407964a13dc0cf9d977207. Common traps avoided: the master inequality is m·rem (not mS); coverage is (1−4/b²); Theorem 4.3 is one-sided only. This page’s layout and text are an original hand-written reconstruction.",
+}
+LOCALES["zh-cn"] = {
+ "title":"广义黎曼猜想（GRH）· 一图流证明图",
+ "desc":"黎曼猜想证明的自然语言可读版：一张图看完广义黎曼猜想证明全流程，每一部分都链接到原证明对应文段。",
+ "sub":"依 sdyy1990/riemann-hypothesis（自然语言证明 §§1–7）重构 · 上游形式化：lsernau/grh-lean @ 72fead10 · 箭头 = 逻辑依赖，自上而下读完即全链",
+ "warn":"<b>正确性边界（必读）：</b>本图忠实呈现<b>该仓库所声称的证明链</b>，不等于独立复核。仓库自带声明：自然语言文本由 LLM 生成、<b>未经人类数学家审校、不作任何保证</b>；仓库称唯一经严格检验的是底层 Lean 4 代码通过 Lean 内核（仅用 propext、Classical.choice、Quot.sound 三公理，无 sorry）——含独立 con-leche 重放与 803 文件从源码构建两条记录。传统同行评审意义上的「已证明」状态，请勿仅凭本图断言。",
+ "src":"在原证明中阅读这一节",
+ "steps":[
+  ("s1","目标与第一次归约：临界线 ⟸ 右半平面非零",
+   '<div class="dual"><div class="box known"><h3>定理 1.1 · Dirichlet GRH</h3><p>∀ N≥1、∀ 模 N 特征 χ：L(s,χ) 在 0&lt;Re s&lt;1 内的零点必有 Re s = 1/2；本原 χ 同。</p><h3>定理 1.2 · Riemann RH</h3><p>ζ(s)=0、s≠1、s≠−2n ⟹ Re s = 1/2。</p></div><div class="box known"><h3>命题 1.3 · 函数方程归约</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0；Re s 与 Re(1−s) 两侧非零夹逼 Re s = 1/2。ζ 是模 1 平凡特征的 L 函数。</p><div class="formula">只需证 ★：Re s &gt; 1/2，(χ≠1 或 s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","解析归约（§2）：零点问题 ⟹ 素数余项的单侧上界",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · 定理 2.1</h3><p>λ<sub>d,q</sub>(n)=Λ(n)(1−χ<sub>K</sub>(n))·1<sub>n≡1(q)</sub>；R<sub>q</sub> 为加权素数幂余项。其 Laplace 变换至多单极点，留数是整 L 函数 E<sub>ψ</sub> 与 E<sub>ψχ<sub>K</sub></sub> 的零点阶数之差。</p></div><div class="box build"><h3>2.2 扭转分离 + Landau · 引理 2.2</h3><p>大筛零点密度可选 d 使全部扭转 E<sub>χχ<sub>K</sub></sub> 在矩形内非零，留数自动 ≥0，<b>免除「无实零点」先验假设</b>；单侧 Landau 引理把单侧界变成全纯性。</p></div><div class="box build"><h3>2.4–2.5 底线衰减 · 定理 2.5</h3><p>|R<sub>q</sub>(e<sup>v</sup>)−R<sub>q</sub>(e<sup>u</sup>)|≤26(v−u)，且 ∀B：|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup>——只是对数衰减，<b>不够</b>，必须升级为幂节省。</p></div></div><div class="box mid"><p><b>定理 2.3 · 单侧判准：</b>若对每个 d≡d₀ (mod q₀) 最终都有 R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup>，则 L(ρ,ψ)≠0（Re ρ&gt;β）。全案归结为证 R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>。</p></div>'),
+  ("s3","竞技场（§3）：分圆 CM 域上的容许数据",
+   '<div class="tri"><div class="box build"><h3>3.1 参数与尺度 · 定理 3.1</h3><div class="formula">18480∣q₀，d≡7 (mod 8)，K=ℚ(√−d)，E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x，x<sup>10⁶</sup>≤x₁，x₁<sup>10⁶</sup>≤b，a=xb<br>m∈[√x,2√x]，r∈[x⁵,3x⁵]，M=p₀p₁∈[b²⁰,b²²]</div><p>Behrend 球面构造给出稀疏集 Φ<sub>b</sub>；Siegel–Walfisz 窗口素数 + 类群抽屉给出级 M 与 N。</p></div><div class="box known"><h3>空间、群与余项的藏身处 · §4.1</h3><p>源 V<sub>X</sub>、分歧 V<sub>X</sub><sup>ram</sup>、处处整 V<sub>X</sub><sup>int</sup>；目标 V<sub>Y</sub>，d<sub>T</sub>=dim V<sub>Y</sub>；G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>；归一化 Poincaré 映射 𝒫<sub>s</sub>。</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ]，ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 扭转格乘积公式</h3><p>余长微积分 + Hadamard/Fischer 界，对任意补全基 (y,z)：</p><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>误差尺度：ℰ=fa log³b，ℒ=fa log⁴b。</p></div></div>'),
+  ("s5","三大支柱（§§5–7）",
+   '<div class="tri"><div class="box build"><h3>定理 A · §5 — 张成（上界）</h3><p>满足 ‖Θ₁(𝒫<sub>s</sub>φ)‖² ≤ exp(ℳ − m·rem + ℒ) 的整形式张成 V<sub>X</sub><sup>ram</sup>；ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ。机制：CM 形式群导数整除（增益 γ<sub>ℓ</sub>）、迭代跷跷板恒等式（增益精确抵消）、缩放 Hecke 算子初等因子、阿基米德尺寸。</p></div><div class="box build"><h3>定理 B · §6 — 覆盖</h3><p>d<sub>T</sub>&gt;0，且 ∃S⊂G：|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²)，覆盖 ≥ (1 − 4/b²)d<sub>T</sub>。机制：重数相等、大谱隙 + Bessel 填充、Petersson 展开、Kloosterman/Poisson 大筛、近等距 + Wolsey 贪心（2/b² 贪心 + 2/b² 限至 ram）。</p></div><div class="box build"><h3>定理 C · §7 — 下界</h3><p>线性无关 y，n ≥ (1−4/b²)d<sub>T</sub>，cov(y)≤c、ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ。机制：Siegel–Weil 交换 + 链行列式分解、比较算子 U<sub>ϑ</sub> 消伪提升并注入 −dir、Galois 迹分裂、Ribet/Taylor–Wiles 分母桥（定理 7.4）、Selmer 下降 + Kisin 模给出正则扭转族（定理 7.5）。</p></div></div>'),
+  ("s4","夹逼与对消（§4.3）：主高度 ℳ 精确消失",
+   '<div class="box build"><div class="formula">A+B 选基：cov(y) ≤ n(ℳ − m·rem + ℒ)，ind(y) ≤ d<sub>T</sub>I₀，I₀=10 log(1+2b²)ℰ<br>代入 C：d<sub>T</sub>(ℳ−3ℒ) ≤ n(ℳ+ℒ) − n(m·rem) + 2d<sub>T</sub>I₀ ⟹ d<sub>T</sub>ℳ 对消</div><p style="text-align:center"><b>定理 4.2 · 主不等式 (*)：m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","回收余项（§4.3）：幂节省",
+   '<div class="box build"><h3>定理 4.3 · 单侧素数余项界</h3><p>取 δ=min(1/200, ε/7)，定理 2.5 取 B≥24/δ 使 x₁ 处余项 ≤x<sup>−2</sup>；命题 4.1 分解 + (*) 得整数点 R<sub>q₀</sub>(x) ≤ C x<sup>−1/2+6δ</sup>，再用 Lipschitz 缓变性延至实变量：</p><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b>（y 充分大；单侧上界——判准 2.3 只需单侧）</div></div>'),
+  ("s1","最终闭合（§§4.3 + 1.2）",
+   '<div class="box build"><p>模升级 q₀=18480q、d₀=q₀/2−1：对每个 d≡d₀ (mod q₀)，定理 4.3 给 R<sub>q₀</sub>(y)≤y<sup>β−1</sup> ⟹ 定理 2.3 给 L(ρ,χ̃)≠0 ⟹ Euler 因子逐个非零 ⟹ L(ρ,χ)≠0，即 ★。最后命题 1.3 闭合两大定理。</p></div>'),
+ ],
+ "final_t":"最终目标 · 定理 1.1 Dirichlet GRH ＋ 定理 1.2 Riemann RH",
+ "final":"★ ＋ 命题 1.3（函数方程夹逼）⟹ 一切临界带零点满足 Re s = 1/2，包含 ζ(s) 的 RH。",
+ "foot":"出处与查证：定理编号、公式与常数均按 sdyy1990/riemann-hypothesis 的 GRH_Proof_ZH.md §§1–7 与 README 核对；上游 lsernau/grh-lean 固定提交 72fead102f663d5c7a407964a13dc0cf9d977207。易错点已校正：主不等式是 m·rem（非 mS）；覆盖是 (1−4/b²)；定理 4.3 只给单侧上界。本图版式与文字为原创手写重构。",
+}
+
+# zh-tw: concise Traditional-Chinese version (same structure and formulas)
+LOCALES["zh-tw"] = {
+ "title":"廣義黎曼猜想（GRH）· 一圖流證明圖",
+ "desc":"黎曼猜想證明的自然語言可讀版：一張圖看完廣義黎曼猜想證明全流程，每一部分都連結到原證明對應文段。",
+ "sub":"依 sdyy1990/riemann-hypothesis（自然語言證明 §§1–7）重構 · 上游形式化：lsernau/grh-lean @ 72fead10 · 箭頭 = 邏輯依賴，自上而下讀完即全鏈",
+ "warn":"<b>正確性邊界（必讀）：</b>本圖忠實呈現<b>該倉庫所聲稱的證明鏈</b>，不等於獨立複核。倉庫自帶聲明：自然語言文本由 LLM 生成、<b>未經人類數學家審校、不作任何保證</b>；倉庫稱唯一經嚴格檢驗的是底層 Lean 4 代碼通過 Lean 內核（僅用 propext、Classical.choice、Quot.sound 三公理，無 sorry），含 con-leche 重放與 803 檔案從源碼構建記錄。傳統同行評審意義上的「已證明」，請勿僅憑本圖斷言。",
+ "src":"在原證明中閱讀這一節",
+ "steps":[
+  ("s1","目標與第一次歸約：臨界線 ⟸ 右半平面非零",
+   '<div class="dual"><div class="box known"><h3>定理 1.1 · Dirichlet GRH</h3><p>∀ N≥1、∀ 模 N 特徵 χ：L(s,χ) 在 0&lt;Re s&lt;1 內的零點必有 Re s = 1/2。</p><h3>定理 1.2 · Riemann RH</h3><p>ζ(s)=0、s≠1、s≠−2n ⟹ Re s = 1/2。</p></div><div class="box known"><h3>命題 1.3 · 函數方程歸約</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0；兩側非零夾逼 Re s = 1/2。ζ 是模 1 平凡特徵的 L 函數。</p><div class="formula">只需證 ★：Re s &gt; 1/2，(χ≠1 或 s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","解析歸約（§2）：零點問題 ⟹ 素數餘項的單側上界",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · 定理 2.1</h3><p>R<sub>q</sub> 為加權素數冪餘項；其 Laplace 變換至多單極點，留數是整 L 函數 E<sub>ψ</sub> 與 E<sub>ψχ<sub>K</sub></sub> 的零點階數之差。</p></div><div class="box build"><h3>2.2 扭轉分離 + Landau · 引理 2.2</h3><p>大篩零點密度可選 d 使全部扭轉在矩形內非零，留數自動 ≥0，<b>免除「無實零點」先驗假設</b>；單側 Landau 引理把單側界變成全純性。</p></div><div class="box build"><h3>2.4–2.5 底線衰減 · 定理 2.5</h3><p>∀B：|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup>——只是對數衰減，<b>不夠</b>，必須升級為冪節省。</p></div></div><div class="box mid"><p><b>定理 2.3 · 單側判準：</b>若對每個 d≡d₀ (mod q₀) 最終都有 R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup>，則 L(ρ,ψ)≠0。全案歸結為證 R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>。</p></div>'),
+  ("s3","競技場（§3）：分圓 CM 域上的容許數據",
+   '<div class="tri"><div class="box build"><h3>3.1 參數與尺度 · 定理 3.1</h3><div class="formula">18480∣q₀，d≡7 (mod 8)，K=ℚ(√−d)，E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x，x<sup>10⁶</sup>≤x₁，x₁<sup>10⁶</sup>≤b，a=xb<br>m∈[√x,2√x]，r∈[x⁵,3x⁵]，M=p₀p₁∈[b²⁰,b²²]</div><p>Behrend 球面構造給出稀疏集 Φ<sub>b</sub>；Siegel–Walfisz 窗口素數 + 類群抽屜給出級 M 與 N。</p></div><div class="box known"><h3>空間、群與餘項 · §4.1</h3><p>目標 V<sub>Y</sub>，d<sub>T</sub>=dim V<sub>Y</sub>；G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>；Poincaré 映射 𝒫<sub>s</sub>。</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ]，ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 扭轉格乘積公式</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>誤差尺度：ℰ=fa log³b，ℒ=fa log⁴b。</p></div></div>'),
+  ("s5","三大支柱（§§5–7）",
+   '<div class="tri"><div class="box build"><h3>定理 A · §5 — 張成（上界）</h3><p>短整形式張成 V<sub>X</sub><sup>ram</sup>，ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ。機制：形式群導數整除、迭代蹺蹺板恆等式、初等因子、阿基米德尺寸。</p></div><div class="box build"><h3>定理 B · §6 — 覆蓋</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²)，覆蓋 ≥ (1 − 4/b²)d<sub>T</sub>。機制：重數相等、大譜隙、Petersson 展開、大篩、近等距 + Wolsey 貪心。</p></div><div class="box build"><h3>定理 C · §7 — 下界</h3><p>n ≥ (1−4/b²)d<sub>T</sub>，cov(y)≤c、ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ。機制：鏈行列式分解、比較算子 U<sub>ϑ</sub>、Galois 跡分裂、Taylor–Wiles 分母橋、Selmer 下降 + Kisin 模。</p></div></div>'),
+  ("s4","夾逼與對消（§4.3）：主高度 ℳ 精確消失",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ)，ind(y) ≤ d<sub>T</sub>I₀ ⟹ 代入 C 後 d<sub>T</sub>ℳ 對消</div><p style="text-align:center"><b>定理 4.2 · 主不等式 (*)：m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","回收餘項（§4.3）：冪節省",
+   '<div class="box build"><h3>定理 4.3 · 單側素數餘項界</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b>（y 充分大；單側上界——判準 2.3 只需單側）</div><p>取 δ=min(1/200, ε/7)、B≥24/δ，整數點界 C x<sup>−1/2+6δ</sup> 再以 Lipschitz 緩變性延至實變量。</p></div>'),
+  ("s1","最終閉合（§§4.3 + 1.2）",
+   '<div class="box build"><p>模升級 q₀=18480q、d₀=q₀/2−1 ⟹ 定理 2.3 給 L(ρ,χ̃)≠0 ⟹ Euler 因子 ⟹ L(ρ,χ)≠0，即 ★；命題 1.3 閉合兩大定理。</p></div>'),
+ ],
+ "final_t":"最終目標 · 定理 1.1 Dirichlet GRH ＋ 定理 1.2 Riemann RH",
+ "final":"★ ＋ 命題 1.3 ⟹ 一切臨界帶零點滿足 Re s = 1/2，包含 ζ(s) 的 RH。",
+ "foot":"出處：定理編號、公式與常數按 sdyy1990/riemann-hypothesis 的 GRH_Proof_ZH.md §§1–7 核對；上游 lsernau/grh-lean @ 72fead10。易錯點：主不等式是 m·rem（非 mS）；覆蓋是 (1−4/b²)。本圖為原創手寫重構。",
+}
+LOCALES["ja"] = {
+ "title":"一般化リーマン予想（GRH）· 一枚証明図",
+ "desc":"リーマン予想の証明を自然言語で読める形に：一枚で GRH 証明全体をたどり、各部が原証明の対応節へリンク。",
+ "sub":"sdyy1990/riemann-hypothesis（自然言語証明 §§1–7）に基づく再構成 · 上流形式化：lsernau/grh-lean @ 72fead10 · 矢印＝論理的依存、上から下へ",
+ "warn":"<b>正しさの境界（必読）：</b>本図は<b>上流リポジトリが主張する証明の連鎖</b>を忠実に示すもので、独立した検証ではありません。上流は、自然言語テキストは LLM 生成で<b>人間の数学者の査読を受けておらず保証もない</b>こと、厳密に確認されたのは Lean 4 コードがカーネルを通ること（公理は propext、Classical.choice、Quot.sound のみ、sorry なし）だけだと明記しています。同査読の意味で「証明済み」と本図だけで断言しないでください。",
+ "src":"原証明のこの節を読む",
+ "steps":[
+  ("s1","目標と最初の帰着：臨界線 ⇐ 右半平面での非零",
+   '<div class="dual"><div class="box known"><h3>定理 1.1 · Dirichlet GRH</h3><p>任意の N≥1 と指標 χ mod N に対し、L(s,χ) の 0&lt;Re s&lt;1 での零点は Re s = 1/2。</p><h3>定理 1.2 · Riemann RH</h3><p>ζ(s)=0、s≠1、s≠−2n ⟹ Re s = 1/2。</p></div><div class="box known"><h3>命題 1.3 · 関数等式</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0。両側の非零で Re s = 1/2 に挟む。ζ は mod 1 の自明指標の L 関数。</p><div class="formula">示すべきは ★：Re s &gt; 1/2、(χ≠1 または s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","解析的帰着（§2）：零点 ⟹ 素数剰余の片側上界",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · 定理 2.1</h3><p>重み付き素数冪剰余 R<sub>q</sub> の Laplace 変換は高々単純極を持ち、留数は整 L 関数 E<sub>ψ</sub> と E<sub>ψχ<sub>K</sub></sub> の零点位数の差。</p></div><div class="box build"><h3>2.2 ねじれ分離＋Landau · 補題 2.2</h3><p>大篩の零点密度で d を選び、全てのねじれを矩形内で非零にでき、留数 ≥0 が<b>「実零点なし」の事前仮定なし</b>に得られる。片側 Landau 補題が片側界を正則性に変える。</p></div><div class="box build"><h3>2.4–2.5 下限の減衰 · 定理 2.5</h3><p>任意の B で |R<sub>q</sub>(y)|≤(log y)<sup>−B</sup>——対数減衰のみで<b>不十分</b>。冪の節約が必要。</p></div></div><div class="box mid"><p><b>定理 2.3 · 片側判定法：</b>全ての d≡d₀ (mod q₀) に対し最終的に R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> なら L(ρ,ψ)≠0。課題は R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup> の証明に帰着。</p></div>'),
+  ("s3","舞台（§3）：円分 CM 体上の許容データ",
+   '<div class="tri"><div class="box build"><h3>3.1 パラメータとスケール · 定理 3.1</h3><div class="formula">18480∣q₀、d≡7 (mod 8)、K=ℚ(√−d)、E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x、x<sup>10⁶</sup>≤x₁、x₁<sup>10⁶</sup>≤b、a=xb<br>m∈[√x,2√x]、r∈[x⁵,3x⁵]、M=p₀p₁∈[b²⁰,b²²]</div><p>Behrend の球面構成が疎な集合 Φ<sub>b</sub> を、Siegel–Walfisz の窓素数＋類群の鳩の巣がレベル M, N を与える。</p></div><div class="box known"><h3>空間・群・剰余の在り処 · §4.1</h3><p>目標 V<sub>Y</sub>、d<sub>T</sub>=dim V<sub>Y</sub>；G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>；Poincaré 写像 𝒫<sub>s</sub>。</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ]、ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 ねじれ格子の積公式</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>誤差スケール：ℰ=fa log³b、ℒ=fa log⁴b。</p></div></div>'),
+  ("s5","三つの柱（§§5–7）",
+   '<div class="tri"><div class="box build"><h3>定理 A · §5 — 張る（上界）</h3><p>短い整形式が V<sub>X</sub><sup>ram</sup> を張り、ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ。機構：形式群の微分整除、反復シーソー恒等式、初等因子、アルキメデス的サイズ。</p></div><div class="box build"><h3>定理 B · §6 — 被覆</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) で (1 − 4/b²)d<sub>T</sub> 以上を被覆。機構：重複度の一致、大スペクトル間隙、Petersson 展開、大篩、近等長＋Wolsey 貪欲。</p></div><div class="box build"><h3>定理 C · §7 — 下界</h3><p>n ≥ (1−4/b²)d<sub>T</sub>、cov(y)≤c、ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ。機構：鎖行列式分解、比較作用素 U<sub>ϑ</sub>、Galois 跡分裂、Taylor–Wiles 分母橋、Selmer 下降＋Kisin 加群。</p></div></div>'),
+  ("s4","挟み撃ちと相殺（§4.3）：主高さ ℳ がちょうど消える",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ)、ind(y) ≤ d<sub>T</sub>I₀ ⟹ C に代入すると d<sub>T</sub>ℳ が相殺</div><p style="text-align:center"><b>定理 4.2 · 主不等式 (*)：m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","剰余の回収（§4.3）：冪の節約",
+   '<div class="box build"><h3>定理 4.3 · 片側素数剰余界</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b>（大きな y；片側で十分——判定法 2.3 は片側のみ要求）</div><p>δ=min(1/200, ε/7)、B≥24/δ とし、整数点の界を Lipschitz 緩変性で実変数へ。</p></div>'),
+  ("s1","最終閉合（§§4.3 + 1.2）",
+   '<div class="box build"><p>法の格上げ q₀=18480q、d₀=q₀/2−1 ⟹ 定理 2.3 で L(ρ,χ̃)≠0 ⟹ Euler 因子 ⟹ L(ρ,χ)≠0、すなわち ★。命題 1.3 で両定理が閉じる。</p></div>'),
+ ],
+ "final_t":"最終目標 · 定理 1.1 Dirichlet GRH ＋ 定理 1.2 Riemann RH",
+ "final":"★ ＋ 命題 1.3 ⟹ 臨界帯の零点はすべて Re s = 1/2、ζ(s) の RH を含む。",
+ "foot":"出典：定理番号・公式・定数は sdyy1990/riemann-hypothesis の GRH_Proof_EN.md §§1–7 と照合。上流 lsernau/grh-lean @ 72fead10。注意点：主不等式は m·rem（mS ではない）；被覆は (1−4/b²)。本図は手書きの再構成。",
+}
+LOCALES["fr"] = {
+ "title":"Hypothèse de Riemann généralisée (GRH) — Schéma de preuve en une page",
+ "desc":"La preuve de l’hypothèse de Riemann en langage naturel lisible : tout le schéma de la preuve de la GRH sur une page, chaque partie liée à la section correspondante de la preuve originale.",
+ "sub":"Reconstruit d’après sdyy1990/riemann-hypothesis (preuve en langage naturel, §§1–7) · formalisation en amont : lsernau/grh-lean @ 72fead10 · flèches = dépendance logique, de haut en bas",
+ "warn":"<b>Limite de validité :</b> ce schéma présente la chaîne de preuve <b>telle que le dépôt en amont la revendique</b> ; ce n’est pas une vérification indépendante. Le dépôt précise que son texte en langage naturel a été généré par un LLM, <b>sans relecture par un mathématicien humain et sans garantie</b> ; seule la partie formelle Lean 4 aurait passé le noyau Lean (trois axiomes standard seulement, aucun sorry), avec rejeu con-leche et reconstruction complète des 803 fichiers. Ne concluez pas, sur cette seule page, que la GRH est établie au sens de l’évaluation par les pairs.",
+ "src":"Lire cette section dans la preuve originale",
+ "steps":[
+  ("s1","Objectif et première réduction : ligne critique ⇐ non-annulation à droite",
+   '<div class="dual"><div class="box known"><h3>Théorème 1.1 · GRH de Dirichlet</h3><p>Pour tout N≥1 et tout caractère χ mod N, tout zéro de L(s,χ) dans 0&lt;Re s&lt;1 vérifie Re s = 1/2.</p><h3>Théorème 1.2 · HR de Riemann</h3><p>ζ(s)=0, s≠1, s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>Proposition 1.3 · Équation fonctionnelle</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0 ; la non-annulation des deux côtés force Re s = 1/2. ζ est la fonction L du caractère trivial mod 1.</p><div class="formula">Il suffit de prouver ★ : Re s &gt; 1/2, (χ≠1 ou s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","Réduction analytique (§2) : les zéros ⟹ une borne unilatérale sur un reste premier",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · Thm 2.1</h3><p>La transformée de Laplace du reste pondéré R<sub>q</sub> a au plus des pôles simples, de résidus égaux aux différences d’ordres de zéros des fonctions entières E<sub>ψ</sub> et E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 Séparation des twists + Landau · Lemme 2.2</h3><p>Une estimation de densité de zéros (grand crible) permet de choisir d tel qu’aucun twist ne s’annule dans le rectangle : résidus ≥0 <b>sans hypothèse préalable « pas de zéro réel »</b>. Le lemme unilatéral de Landau convertit ensuite la borne en holomorphie.</p></div><div class="box build"><h3>2.4–2.5 Décroissance de base · Thm 2.5</h3><p>|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> pour tout B — seulement logarithmique, <b>insuffisant</b> ; il faut un gain en puissance.</p></div></div><div class="box mid"><p><b>Théorème 2.3 · Critère unilatéral :</b> si R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> finalement pour <b>chaque</b> d≡d₀ (mod q₀), alors L(ρ,ψ)≠0 pour Re ρ&gt;β. Tout se réduit à R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","L’arène (§3) : données admissibles sur un corps CM cyclotomique",
+   '<div class="tri"><div class="box build"><h3>3.1 Paramètres et échelles · Thm 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>La construction sphérique de Behrend donne l’ensemble creux Φ<sub>b</sub> ; les premiers-fenêtres de Siegel–Walfisz et le tiroir des classes donnent les niveaux M et N.</p></div><div class="box known"><h3>Espaces, groupe, reste · §4.1</h3><p>Cible V<sub>Y</sub>, d<sub>T</sub>=dim V<sub>Y</sub> ; G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup> ; applications de Poincaré 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 Formule du produit (réseau tordu)</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>Échelles d’erreur : ℰ=fa log³b, ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","Les trois piliers (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>Théorème A · §5 — Engendrement (borne sup.)</h3><p>Les formes entières courtes engendrent V<sub>X</sub><sup>ram</sup> ; ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. Mécanismes : divisibilité des dérivées du groupe formel CM, identité balançoire itérée, diviseurs élémentaires, taille archimédienne.</p></div><div class="box build"><h3>Théorème B · §6 — Couverture</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) en couvrant ≥ (1 − 4/b²)d<sub>T</sub>. Mécanismes : égalité des multiplicités, grand trou spectral, dépliement de Petersson, grand crible, quasi-isométrie + glouton de Wolsey.</p></div><div class="box build"><h3>Théorème C · §7 — Borne inférieure</h3><p>n ≥ (1−4/b²)d<sub>T</sub>, cov(y)≤c, ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. Mécanismes : factorisation du déterminant en chaîne, opérateurs de comparaison U<sub>ϑ</sub>, scission de trace galoisienne, pont de dénominateurs Ribet/Taylor–Wiles, descente de Selmer + modules de Kisin.</p></div></div>'),
+  ("s4","L’étau (§4.3) : la hauteur ℳ s’annule exactement",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ en injectant dans C, d<sub>T</sub>ℳ s’annule</div><p style="text-align:center"><b>Théorème 4.2 · Inégalité maîtresse (*) : m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","Récupération du reste (§4.3) : gain en puissance",
+   '<div class="box build"><h3>Théorème 4.3 · Borne unilatérale du reste premier</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (y grand ; unilatéral — le critère 2.3 n’exige que cela)</div><p>δ=min(1/200, ε/7), B≥24/δ ; borne aux entiers puis extension aux réels par variation lente lipschitzienne.</p></div>'),
+  ("s1","Clôture finale (§§4.3 + 1.2)",
+   '<div class="box build"><p>Relèvement du module q₀=18480q, d₀=q₀/2−1 ⟹ le théorème 2.3 donne L(ρ,χ̃)≠0 ⟹ facteurs d’Euler ⟹ L(ρ,χ)≠0, c’est ★ ; la proposition 1.3 conclut.</p></div>'),
+ ],
+ "final_t":"Objectif final · Théorème 1.1 GRH de Dirichlet + Théorème 1.2 HR de Riemann",
+ "final":"★ + Proposition 1.3 ⟹ tout zéro dans la bande critique vérifie Re s = 1/2, y compris l’HR pour ζ(s).",
+ "foot":"Sources : numéros de théorèmes, formules et constantes vérifiés contre sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7 ; amont lsernau/grh-lean @ 72fead10. Pièges évités : l’inégalité maîtresse est m·rem (non mS) ; la couverture est (1−4/b²). Page reconstruite à la main.",
+}
+LOCALES["de"] = {
+ "title":"Verallgemeinerte Riemannsche Vermutung (GRH) — Beweisdiagramm auf einer Seite",
+ "desc":"Der Beweis der Riemannschen Vermutung in lesbarer natürlicher Sprache: das gesamte GRH-Beweisdiagramm auf einer Seite, jeder Teil mit dem entsprechenden Abschnitt des Originalbeweises verlinkt.",
+ "sub":"Rekonstruiert aus sdyy1990/riemann-hypothesis (natürlichsprachiger Beweis, §§1–7) · vorgelagerte Formalisierung: lsernau/grh-lean @ 72fead10 · Pfeile = logische Abhängigkeit, von oben nach unten",
+ "warn":"<b>Gültigkeitsgrenze:</b> Dieses Diagramm stellt die Beweiskette so dar, <b>wie das vorgelagerte Repository sie behauptet</b>; es ist keine unabhängige Prüfung. Das Repository erklärt selbst, sein natürlichsprachiger Text sei LLM-generiert, <b>von keinem menschlichen Mathematiker geprüft und ohne Gewähr</b>; streng geprüft sei nur der Lean-4-Code, der den Lean-Kernel passiert (nur die drei Standardaxiome, kein sorry), mit con-leche-Replay und vollständigem Neubau aller 803 Dateien. Schließen Sie aus dieser Seite allein nicht, dass die GRH im Sinne der Fachbegutachtung als bewiesen gilt.",
+ "src":"Diesen Abschnitt im Originalbeweis lesen",
+ "steps":[
+  ("s1","Ziel und erste Reduktion: kritische Gerade ⇐ Nichtnullsein rechts",
+   '<div class="dual"><div class="box known"><h3>Satz 1.1 · Dirichlet-GRH</h3><p>Für jedes N≥1 und jeden Charakter χ mod N hat jede Nullstelle von L(s,χ) in 0&lt;Re s&lt;1 den Realteil 1/2.</p><h3>Satz 1.2 · Riemannsche Vermutung</h3><p>ζ(s)=0, s≠1, s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>Proposition 1.3 · Funktionalgleichung</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0; Nichtnullsein auf beiden Seiten zwingt Re s = 1/2. ζ ist die L-Funktion des trivialen Charakters mod 1.</p><div class="formula">Zu zeigen genügt ★: Re s &gt; 1/2, (χ≠1 oder s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","Analytische Reduktion (§2): Nullstellen ⟹ einseitige Schranke für einen Primzahlrest",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · Satz 2.1</h3><p>Die Laplace-Transformierte des gewichteten Primzahlpotenz-Rests R<sub>q</sub> hat höchstens einfache Pole; die Residuen sind Differenzen der Nullstellenordnungen der ganzen L-Funktionen E<sub>ψ</sub> und E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 Twist-Trennung + Landau · Lemma 2.2</h3><p>Eine Nullstellendichte-Abschätzung (großes Sieb) erlaubt die Wahl von d, sodass alle Twists im Rechteck nullstellenfrei sind: Residuen ≥0 <b>ohne vorherige Annahme „keine reelle Nullstelle“</b>. Landaus einseitiges Lemma macht aus der einseitigen Schranke Holomorphie.</p></div><div class="box build"><h3>2.4–2.5 Basisabfall · Satz 2.5</h3><p>|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> für jedes B — nur logarithmisch, <b>nicht genug</b>; eine Potenzersparnis ist nötig.</p></div></div><div class="box mid"><p><b>Satz 2.3 · Einseitiges Kriterium:</b> Gilt R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> schließlich für <b>jedes</b> d≡d₀ (mod q₀), so ist L(ρ,ψ)≠0 für Re ρ&gt;β. Alles reduziert sich auf R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","Die Arena (§3): zulässige Daten über einem zyklotomischen CM-Körper",
+   '<div class="tri"><div class="box build"><h3>3.1 Parameter und Skalen · Satz 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>Behrends Kugelkonstruktion liefert die dünne Menge Φ<sub>b</sub>; Siegel–Walfisz-Fensterprimzahlen und das Klassengruppen-Schubfachprinzip liefern die Stufen M und N.</p></div><div class="box known"><h3>Räume, Gruppe, Rest · §4.1</h3><p>Ziel V<sub>Y</sub>, d<sub>T</sub>=dim V<sub>Y</sub>; G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>; Poincaré-Abbildungen 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 Produktformel des getwisteten Gitters</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>Fehlerskalen: ℰ=fa log³b, ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","Die drei Säulen (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>Satz A · §5 — Aufspannen (obere Schranke)</h3><p>Kurze ganze Formen spannen V<sub>X</sub><sup>ram</sup> auf; ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. Mechanismen: Ableitungsteilbarkeit der CM-Formengruppe, iterierte Seesaw-Identität, Elementarteiler, archimedische Größe.</p></div><div class="box build"><h3>Satz B · §6 — Überdeckung</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) bei Überdeckung ≥ (1 − 4/b²)d<sub>T</sub>. Mechanismen: Multiplizitätengleichheit, große Spektrallücke, Petersson-Entfaltung, großes Sieb, Fast-Isometrie + Wolsey-Greedy.</p></div><div class="box build"><h3>Satz C · §7 — Untere Schranke</h3><p>n ≥ (1−4/b²)d<sub>T</sub>, cov(y)≤c, ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. Mechanismen: Ketten-Determinanten-Zerlegung, Vergleichsoperatoren U<sub>ϑ</sub>, Galois-Spurspaltung, Ribet/Taylor–Wiles-Nennerbrücke, Selmer-Abstieg + Kisin-Moduln.</p></div></div>'),
+  ("s4","Die Zange (§4.3): Die Haupthöhe ℳ kürzt sich exakt weg",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ Einsetzen in C: d<sub>T</sub>ℳ kürzt sich</div><p style="text-align:center"><b>Satz 4.2 · Hauptungleichung (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","Rückgewinnung des Rests (§4.3): Potenzersparnis",
+   '<div class="box build"><h3>Satz 4.3 · Einseitige Primzahlrest-Schranke</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (große y; einseitig — Kriterium 2.3 braucht nur dies)</div><p>δ=min(1/200, ε/7), B≥24/δ; Ganzzahl-Schranke, dann Lipschitz-langsame Variation für reelle y.</p></div>'),
+  ("s1","Abschluss (§§4.3 + 1.2)",
+   '<div class="box build"><p>Modul-Anhebung q₀=18480q, d₀=q₀/2−1 ⟹ Satz 2.3 gibt L(ρ,χ̃)≠0 ⟹ Euler-Faktoren ⟹ L(ρ,χ)≠0, also ★; Proposition 1.3 schließt beide Sätze.</p></div>'),
+ ],
+ "final_t":"Endziel · Satz 1.1 Dirichlet-GRH + Satz 1.2 Riemannsche Vermutung",
+ "final":"★ + Proposition 1.3 ⟹ jede Nullstelle im kritischen Streifen erfüllt Re s = 1/2, einschließlich der RV für ζ(s).",
+ "foot":"Quellen: Satzzählung, Formeln und Konstanten gegen sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7, geprüft; vorgelagert lsernau/grh-lean @ 72fead10. Fallen vermieden: Hauptungleichung ist m·rem (nicht mS); Überdeckung ist (1−4/b²). Diese Seite ist eine handgeschriebene Rekonstruktion.",
+}
+
+def main():
+    os.makedirs(os.path.join(ROOT,"assets"), exist_ok=True)
+    with open(os.path.join(ROOT,"assets","style.css"),"w",encoding="utf-8") as f: f.write(CSS)
+    with open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8") as f: f.write(GATEWAY)
+    for code,_ in LANGS:
+        d = os.path.join(ROOT,code); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d,"index.html"),"w",encoding="utf-8") as f: f.write(page(code, LOCALES[code]))
+    print("built:", ", ".join(c for c,_ in LANGS))
+
+if __name__ == "__main__":
+    main()
