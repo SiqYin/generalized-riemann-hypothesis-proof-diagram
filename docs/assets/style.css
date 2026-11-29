@@ -14,3 +14,6 @@ a.boxlink>.box{height:100%;transition:filter .15s ease,box-shadow .15s ease}
 a.boxlink>.final{transition:filter .15s ease,box-shadow .15s ease}
 a.boxlink:hover>.box,a.boxlink:hover>.final{filter:brightness(.93);box-shadow:0 3px 12px rgba(23,32,43,.20)}
 a.boxlink:focus-visible>.box,a.boxlink:focus-visible>.final{outline:2.5px solid #1b5cb8;outline-offset:2px}
+html[dir="rtl"] .formula{direction:ltr;unicode-bidi:embed}
+html[dir="rtl"] .box ul{padding-left:0;padding-right:18px}
+html[dir="rtl"] .foot{direction:rtl}
