@@ -28,7 +28,7 @@ ANCH = {
 # which proof doc each site language links to
 DOCLANG = {"en":"en","fr":"en","de":"en","ja":"en","es":"en","ar":"en","he":"en","ug":"en","zh-cn":"zh","zh-tw":"zh","yue":"zh"}
 RTL = {"ar","he","ug"}  # mirrored (right-to-left) interfaces
-LANGS = [("en","English"),("zh-cn","简体中文"),("zh-tw","繁體中文"),("yue","粤语"),("ja","日本語"),("fr","Français"),("de","Deutsch"),("es","Español"),("ar","العربية"),("he","עברית"),("ug","ئۇيغۇرچە")]
+LANGS = [("en","English"),("zh-cn","简体中文"),("zh-tw","繁體中文"),("yue","粵語"),("ja","日本語"),("fr","Français"),("de","Deutsch"),("es","Español"),("ar","العربية"),("he","עברית"),("ug","ئۇيغۇرچە")]
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}body{background:#eef1f5;font-family:system-ui,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;color:#17202b}
@@ -96,8 +96,8 @@ GATEWAY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta na
 <title>Generalized Riemann Hypothesis — Proof Diagram</title><meta name="description" content="Riemann hypothesis proof, in natural language and readable on one page: a one-page diagram of the Generalized Riemann Hypothesis proof, linked section by section to the source proof.">
 <style>body{font-family:system-ui,sans-serif;background:#fbfcfe;color:#17202b;text-align:center;padding:48px 20px}a{display:inline-block;margin:6px;border:1.5px solid #7ea6d8;background:#e8f0fb;border-radius:20px;padding:8px 18px;color:#17202b;text-decoration:none}</style></head>
 <body><h1>Generalized Riemann Hypothesis — Proof Diagram</h1><p>Detecting your region to choose a language… / 正在根据你的 IP 选择语言…</p>
-<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="yue/" data-lang="yue">粤语</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a><a href="es/" data-lang="es">Español</a><a href="ar/" data-lang="ar">العربية</a><a href="he/" data-lang="he">עברית</a><a href="ug/" data-lang="ug">ئۇيغۇرچە</a></p>
-<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO→粤语, TW→繁體, JP→ja, ES + South America (except Brazil)→es, Israel→he, MENA Arab countries→ar) &nbsp;⑤ English &nbsp;·&nbsp; Uyghur (ئۇيغۇرچە) is manual-only, never auto-selected</p>
+<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="yue/" data-lang="yue">粵語</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a><a href="es/" data-lang="es">Español</a><a href="ar/" data-lang="ar">العربية</a><a href="he/" data-lang="he">עברית</a><a href="ug/" data-lang="ug">ئۇيغۇرچە</a></p>
+<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO→粵語, TW→繁體, JP→ja, ES + South America (except Brazil)→es, Israel→he, MENA Arab countries→ar) &nbsp;⑤ English &nbsp;·&nbsp; Uyghur (ئۇيغۇرچە) is manual-only, never auto-selected</p>
 <script>
 (function(){
  function go(l){location.replace(l+'/');}
@@ -329,7 +329,7 @@ LOCALES["es"] = {
  "foot":"Fuentes: números de teoremas, fórmulas y constantes verificados contra sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7; origen lsernau/grh-lean @ 72fead10. Errores evitados: la desigualdad maestra es m·rem (no mS); la cobertura es (1−4/b²). Página reconstruida a mano.",
 }
 LOCALES["yue"] = {
- "title":"廣義黎曼猜想（GRH）· 一圖流證明圖（粤语版）",
+ "title":"廣義黎曼猜想（GRH）· 一圖流證明圖（粵語版）",
  "desc":"黎曼猜想證明嘅自然語言可讀版：一張圖睇晒廣義黎曼猜想證明全流程，每一部分都連結去原證明對應文段。",
  "sub":"依 sdyy1990/riemann-hypothesis（自然語言證明 §§1–7）重構 · 上游形式化：lsernau/grh-lean @ 72fead10 · 箭頭 = 邏輯依賴，由上到下讀晒就係成條鏈",
  "warn":"<b>正確性邊界（請先睇）：</b>呢張圖忠實呈現嘅係<b>嗰個倉庫所聲稱嘅證明鏈</b>，唔等於獨立複核。倉庫自己講明：自然語言文本係由 LLM 生成、<b>未經人類數學家審校、唔作任何保證</b>；佢話唯一經嚴格檢驗嘅，係底層 Lean 4 代碼通過 Lean 內核（只用 propext、Classical.choice、Quot.sound 三條公理，無 sorry），仲有 con-leche 重放同 803 檔案從源碼構建記錄。唔好淨係憑呢張圖就斷言 GRH 喺傳統同行評審意義上已經證明咗。",
