@@ -40,22 +40,46 @@ CSS = """
 .arrow{text-align:center;font-size:22px;color:#5b718c;padding:5px 0}.stage{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.stage .no{background:#24425f;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.stage h2{font-size:21px}.stage .line{flex:1;height:2px;background:#b9c7d8}
 .formula{font-family:Georgia,serif;background:#fff;border:1px dashed #93a9c4;border-radius:8px;padding:7px 10px;margin:7px 0;font-size:15px;text-align:center}
 .src{display:inline-block;margin-top:8px;font-size:13px}.foot{margin-top:12px;font-size:12.5px;color:#5a6a7f;line-height:1.6;border-top:1px solid #ccd6e2;padding-top:8px}a{color:#1b5cb8}
+a.boxlink{display:block;text-decoration:none;color:inherit;cursor:pointer}
+a.boxlink>.box{height:100%;transition:filter .15s ease,box-shadow .15s ease}
+a.boxlink>.final{transition:filter .15s ease,box-shadow .15s ease}
+a.boxlink:hover>.box,a.boxlink:hover>.final{filter:brightness(.93);box-shadow:0 3px 12px rgba(23,32,43,.20)}
+a.boxlink:focus-visible>.box,a.boxlink:focus-visible>.final{outline:2.5px solid #1b5cb8;outline-offset:2px}
 """
+
+def wrap_boxes(html, urls, label):
+    """Wrap each top-level .box element in an anchor to its proof section:
+    the whole box is the link (no separate 'read this section' line)."""
+    out = []; i = 0; n = len(html); bi = 0
+    while True:
+        j = html.find('<div class="box', i)
+        if j < 0:
+            out.append(html[i:]); break
+        out.append(html[i:j])
+        depth = 0; k = j
+        while k < n:  # find the matching </div> by depth counting
+            o = html.find('<div', k); c = html.find('</div>', k)
+            if c < 0: k = n; break
+            if 0 <= o < c: depth += 1; k = o + 4
+            else:
+                depth -= 1; k = c + 6
+                if depth == 0: break
+        url = urls[min(bi, len(urls) - 1)]; bi += 1
+        out.append(f'<a class="boxlink" href="{url}" target="_blank" rel="noopener" title="📖 {label}">{html[j:k]}</a>')
+        i = k
+    return "".join(out)
 
 def page(lang, L):
     doc = EN_DOC if DOCLANG[lang]=="en" else ZH_DOC
     A = ANCH[DOCLANG[lang]]
-    def src(sec, label=None):
-        return f'<a class="src" href="{doc}{A[sec]}" target="_blank" rel="noopener">📖 {label or L["src"]} ↗</a>'
     nav = "".join(f'<a class="{"on" if c==lang else ""}" href="../{c}/" data-lang="{c}">{n}</a>' for c,n in LANGS)
     steps = L["steps"]  # list of (sec, title, html)
     blocks = []
     for i,(sec,title,html) in enumerate(steps):
-        extra = ""
-        if sec == "s5":  # pillars step: link each pillar to its own section (§5/§6/§7)
-            extra = f' <a class="src" href="{doc}{A["s6"]}" target="_blank" rel="noopener">📖 §6 ↗</a> <a class="src" href="{doc}{A["s7"]}" target="_blank" rel="noopener">📖 §7 ↗</a>'
-        blocks.append(f'<div class="stage"><div class="no">{i}</div><h2>{title}</h2><div class="line"></div></div>{html}{src(sec)}{extra}')
-    body = '\n<div class="arrow">▼</div>\n'.join(blocks) + f'\n<div class="arrow">▼</div>\n<div class="final"><h3>{L["final_t"]}</h3><p>{L["final"]}</p>{src("s4")}</div>'
+        secs = ["s5","s6","s7"] if sec == "s5" else [sec]  # pillars step: box A->§5, B->§6, C->§7
+        urls = [f"{doc}{A[s]}" for s in secs]
+        blocks.append(f'<div class="stage"><div class="no">{i}</div><h2>{title}</h2><div class="line"></div></div>' + wrap_boxes(html, urls, L["src"]))
+    body = '\n<div class="arrow">▼</div>\n'.join(blocks) + f'\n<div class="arrow">▼</div>\n<a class="boxlink" href="{doc}{A["s4"]}" target="_blank" rel="noopener" title="📖 {L["src"]}"><div class="final"><h3>{L["final_t"]}</h3><p>{L["final"]}</p></div></a>'
     return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{L['title']}</title><meta name="description" content="{L['desc']}"><link rel="stylesheet" href="../assets/style.css"></head><body><div class="page">
 <nav class="nav">{nav}</nav><h1>{L['title']}</h1><div class="sub">{L['sub']}</div><div class="warn">{L['warn']}</div>
