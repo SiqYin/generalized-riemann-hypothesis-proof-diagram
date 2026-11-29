@@ -9,3 +9,8 @@
 .arrow{text-align:center;font-size:22px;color:#5b718c;padding:5px 0}.stage{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.stage .no{background:#24425f;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.stage h2{font-size:21px}.stage .line{flex:1;height:2px;background:#b9c7d8}
 .formula{font-family:Georgia,serif;background:#fff;border:1px dashed #93a9c4;border-radius:8px;padding:7px 10px;margin:7px 0;font-size:15px;text-align:center}
 .src{display:inline-block;margin-top:8px;font-size:13px}.foot{margin-top:12px;font-size:12.5px;color:#5a6a7f;line-height:1.6;border-top:1px solid #ccd6e2;padding-top:8px}a{color:#1b5cb8}
+a.boxlink{display:block;text-decoration:none;color:inherit;cursor:pointer}
+a.boxlink>.box{height:100%;transition:filter .15s ease,box-shadow .15s ease}
+a.boxlink>.final{transition:filter .15s ease,box-shadow .15s ease}
+a.boxlink:hover>.box,a.boxlink:hover>.final{filter:brightness(.93);box-shadow:0 3px 12px rgba(23,32,43,.20)}
+a.boxlink:focus-visible>.box,a.boxlink:focus-visible>.final{outline:2.5px solid #1b5cb8;outline-offset:2px}
