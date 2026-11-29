@@ -2,8 +2,8 @@
 <title>Generalized Riemann Hypothesis — Proof Diagram</title><meta name="description" content="Riemann hypothesis proof, in natural language and readable on one page: a one-page diagram of the Generalized Riemann Hypothesis proof, linked section by section to the source proof.">
 <style>body{font-family:system-ui,sans-serif;background:#fbfcfe;color:#17202b;text-align:center;padding:48px 20px}a{display:inline-block;margin:6px;border:1.5px solid #7ea6d8;background:#e8f0fb;border-radius:20px;padding:8px 18px;color:#17202b;text-decoration:none}</style></head>
 <body><h1>Generalized Riemann Hypothesis — Proof Diagram</h1><p>Detecting your region to choose a language… / 正在根据你的 IP 选择语言…</p>
-<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a></p>
-<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO/TW→繁體, JP→ja) &nbsp;⑤ English</p>
+<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="yue/" data-lang="yue">粤语</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a><a href="es/" data-lang="es">Español</a><a href="ar/" data-lang="ar">العربية</a><a href="he/" data-lang="he">עברית</a><a href="ug/" data-lang="ug">ئۇيغۇرچە</a></p>
+<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO→粤语, TW→繁體, JP→ja, ES + South America (except Brazil)→es, Israel→he, MENA Arab countries→ar) &nbsp;⑤ English &nbsp;·&nbsp; Uyghur (ئۇيغۇرچە) is manual-only, never auto-selected</p>
 <script>
 (function(){
  function go(l){location.replace(l+'/');}
@@ -12,17 +12,23 @@
  var saved=localStorage.getItem('grh-lang'); if(saved){go(saved);return;}
  // 2) Browser/device system language: first listed language that we offer wins, IP layer is skipped.
  function sysLang(l){l=(l||'').toLowerCase(); if(!l)return null;
+   if(l.startsWith('yue'))return 'yue';
    if(l==='zh-cn'||l==='zh-sg'||l==='zh-my'||l.startsWith('zh-hans'))return 'zh-cn';
-   if(l==='zh-tw'||l==='zh-hk'||l==='zh-mo'||l.startsWith('zh-hant'))return 'zh-tw';
+   if(l==='zh-hk'||l==='zh-mo')return 'yue';
+   if(l==='zh-tw'||l.startsWith('zh-hant'))return 'zh-tw';
    if(l==='zh')return 'zh-cn';
    if(l.startsWith('ja'))return 'ja'; if(l.startsWith('fr'))return 'fr';
-   if(l.startsWith('de'))return 'de'; if(l.startsWith('en'))return 'en'; return null;}
+   if(l.startsWith('de'))return 'de'; if(l.startsWith('es'))return 'es';
+   if(l.startsWith('ar'))return 'ar'; if(l.startsWith('he')||l.startsWith('iw'))return 'he';
+   if(l.startsWith('en'))return 'en'; return null;} // note: 'ug' is deliberately absent — Uyghur is manual-only
  var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];
  for(var i=0;i<langs.length;i++){var m=sysLang(langs[i]); if(m){go(m);return;}}
  // 3) VPN check (before IP-country routing): a flagged VPN/proxy/Tor exit, or a China timezone
  //    combined with a non-China exit IP, routes to Simplified Chinese.
  // 4) Otherwise route by IP country; 5) default English.
- var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'zh-tw',MO:'zh-tw',TW:'zh-tw',JP:'ja'};
+ var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'yue',MO:'yue',TW:'zh-tw',JP:'ja',IL:'he',
+   ES:'es',AR:'es',BO:'es',CL:'es',CO:'es',EC:'es',GF:'es',GY:'es',PY:'es',PE:'es',SR:'es',UY:'es',VE:'es',
+   SA:'ar',AE:'ar',QA:'ar',KW:'ar',OM:'ar',BH:'ar',IQ:'ar',JO:'ar',LB:'ar',SY:'ar',YE:'ar',EG:'ar',LY:'ar',TN:'ar',DZ:'ar',MA:'ar',MR:'ar',SD:'ar',SO:'ar',DJ:'ar',KM:'ar',TD:'ar',PS:'ar'};
  var done=false; function once(f){if(!done){done=true;f();}}
  var t=setTimeout(function(){once(function(){go('en');});},4000);
  function byCountry(cc){go(MAP[cc]||'en');}
