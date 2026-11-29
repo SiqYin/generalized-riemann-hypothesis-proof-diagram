@@ -1,6 +1,6 @@
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粵語](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
-# 廣義黎曼猜想 — 證明圖（粵語版）
+# 廣義黎曼猜想 — 證明圖
 
 ## 🙏 多謝同來源
 
