@@ -26,8 +26,9 @@ ANCH = {
         "s7":"#7-定理-c-的证明链行列式单步比较算子与伽罗瓦同余"},
 }
 # which proof doc each site language links to
-DOCLANG = {"en":"en","fr":"en","de":"en","ja":"en","zh-cn":"zh","zh-tw":"zh"}
-LANGS = [("en","English"),("zh-cn","简体中文"),("zh-tw","繁體中文"),("ja","日本語"),("fr","Français"),("de","Deutsch")]
+DOCLANG = {"en":"en","fr":"en","de":"en","ja":"en","es":"en","ar":"en","he":"en","ug":"en","zh-cn":"zh","zh-tw":"zh","yue":"zh"}
+RTL = {"ar","he","ug"}  # mirrored (right-to-left) interfaces
+LANGS = [("en","English"),("zh-cn","简体中文"),("zh-tw","繁體中文"),("yue","粤语"),("ja","日本語"),("fr","Français"),("de","Deutsch"),("es","Español"),("ar","العربية"),("he","עברית"),("ug","ئۇيغۇرچە")]
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}body{background:#eef1f5;font-family:system-ui,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;color:#17202b}
@@ -45,6 +46,9 @@ a.boxlink>.box{height:100%;transition:filter .15s ease,box-shadow .15s ease}
 a.boxlink>.final{transition:filter .15s ease,box-shadow .15s ease}
 a.boxlink:hover>.box,a.boxlink:hover>.final{filter:brightness(.93);box-shadow:0 3px 12px rgba(23,32,43,.20)}
 a.boxlink:focus-visible>.box,a.boxlink:focus-visible>.final{outline:2.5px solid #1b5cb8;outline-offset:2px}
+html[dir="rtl"] .formula{direction:ltr;unicode-bidi:embed}
+html[dir="rtl"] .box ul{padding-left:0;padding-right:18px}
+html[dir="rtl"] .foot{direction:rtl}
 """
 
 def wrap_boxes(html, urls, label):
@@ -80,7 +84,8 @@ def page(lang, L):
         urls = [f"{doc}{A[s]}" for s in secs]
         blocks.append(f'<div class="stage"><div class="no">{i}</div><h2>{title}</h2><div class="line"></div></div>' + wrap_boxes(html, urls, L["src"]))
     body = '\n<div class="arrow">▼</div>\n'.join(blocks) + f'\n<div class="arrow">▼</div>\n<a class="boxlink" href="{doc}{A["s4"]}" target="_blank" rel="noopener" title="📖 {L["src"]}"><div class="final"><h3>{L["final_t"]}</h3><p>{L["final"]}</p></div></a>'
-    return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    dirattr = ' dir="rtl"' if lang in RTL else ''
+    return f"""<!DOCTYPE html><html lang="{lang}"{dirattr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{L['title']}</title><meta name="description" content="{L['desc']}"><link rel="stylesheet" href="../assets/style.css"></head><body><div class="page">
 <nav class="nav">{nav}</nav><h1>{L['title']}</h1><div class="sub">{L['sub']}</div><div class="warn">{L['warn']}</div>
 {body}<div class="foot">{L['foot']}</div></div>
@@ -91,8 +96,8 @@ GATEWAY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta na
 <title>Generalized Riemann Hypothesis — Proof Diagram</title><meta name="description" content="Riemann hypothesis proof, in natural language and readable on one page: a one-page diagram of the Generalized Riemann Hypothesis proof, linked section by section to the source proof.">
 <style>body{font-family:system-ui,sans-serif;background:#fbfcfe;color:#17202b;text-align:center;padding:48px 20px}a{display:inline-block;margin:6px;border:1.5px solid #7ea6d8;background:#e8f0fb;border-radius:20px;padding:8px 18px;color:#17202b;text-decoration:none}</style></head>
 <body><h1>Generalized Riemann Hypothesis — Proof Diagram</h1><p>Detecting your region to choose a language… / 正在根据你的 IP 选择语言…</p>
-<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a></p>
-<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO/TW→繁體, JP→ja) &nbsp;⑤ English</p>
+<p><a href="en/" data-lang="en">English</a><a href="zh-cn/" data-lang="zh-cn">简体中文</a><a href="zh-tw/" data-lang="zh-tw">繁體中文</a><a href="yue/" data-lang="yue">粤语</a><a href="ja/" data-lang="ja">日本語</a><a href="fr/" data-lang="fr">Français</a><a href="de/" data-lang="de">Deutsch</a><a href="es/" data-lang="es">Español</a><a href="ar/" data-lang="ar">العربية</a><a href="he/" data-lang="he">עברית</a><a href="ug/" data-lang="ug">ئۇيغۇرچە</a></p>
+<p style="font-size:13px;color:#526173">Routing order: ① your saved choice &nbsp;② your browser/device language &nbsp;③ VPN detected → 简体中文 &nbsp;④ IP country (FR→fr, DE/AT→de, CN→简体, HK/MO→粤语, TW→繁體, JP→ja, ES + South America (except Brazil)→es, Israel→he, MENA Arab countries→ar) &nbsp;⑤ English &nbsp;·&nbsp; Uyghur (ئۇيغۇرچە) is manual-only, never auto-selected</p>
 <script>
 (function(){
  function go(l){location.replace(l+'/');}
@@ -101,17 +106,23 @@ GATEWAY = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta na
  var saved=localStorage.getItem('grh-lang'); if(saved){go(saved);return;}
  // 2) Browser/device system language: first listed language that we offer wins, IP layer is skipped.
  function sysLang(l){l=(l||'').toLowerCase(); if(!l)return null;
+   if(l.startsWith('yue'))return 'yue';
    if(l==='zh-cn'||l==='zh-sg'||l==='zh-my'||l.startsWith('zh-hans'))return 'zh-cn';
-   if(l==='zh-tw'||l==='zh-hk'||l==='zh-mo'||l.startsWith('zh-hant'))return 'zh-tw';
+   if(l==='zh-hk'||l==='zh-mo')return 'yue';
+   if(l==='zh-tw'||l.startsWith('zh-hant'))return 'zh-tw';
    if(l==='zh')return 'zh-cn';
    if(l.startsWith('ja'))return 'ja'; if(l.startsWith('fr'))return 'fr';
-   if(l.startsWith('de'))return 'de'; if(l.startsWith('en'))return 'en'; return null;}
+   if(l.startsWith('de'))return 'de'; if(l.startsWith('es'))return 'es';
+   if(l.startsWith('ar'))return 'ar'; if(l.startsWith('he')||l.startsWith('iw'))return 'he';
+   if(l.startsWith('en'))return 'en'; return null;} // note: 'ug' is deliberately absent — Uyghur is manual-only
  var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];
  for(var i=0;i<langs.length;i++){var m=sysLang(langs[i]); if(m){go(m);return;}}
  // 3) VPN check (before IP-country routing): a flagged VPN/proxy/Tor exit, or a China timezone
  //    combined with a non-China exit IP, routes to Simplified Chinese.
  // 4) Otherwise route by IP country; 5) default English.
- var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'zh-tw',MO:'zh-tw',TW:'zh-tw',JP:'ja'};
+ var MAP={FR:'fr',DE:'de',AT:'de',CN:'zh-cn',HK:'yue',MO:'yue',TW:'zh-tw',JP:'ja',IL:'he',
+   ES:'es',AR:'es',BO:'es',CL:'es',CO:'es',EC:'es',GF:'es',GY:'es',PY:'es',PE:'es',SR:'es',UY:'es',VE:'es',
+   SA:'ar',AE:'ar',QA:'ar',KW:'ar',OM:'ar',BH:'ar',IQ:'ar',JO:'ar',LB:'ar',SY:'ar',YE:'ar',EG:'ar',LY:'ar',TN:'ar',DZ:'ar',MA:'ar',MR:'ar',SD:'ar',SO:'ar',DJ:'ar',KM:'ar',TD:'ar',PS:'ar'};
  var done=false; function once(f){if(!done){done=true;f();}}
  var t=setTimeout(function(){once(function(){go('en');});},4000);
  function byCountry(cc){go(MAP[cc]||'en');}
@@ -289,6 +300,138 @@ LOCALES["de"] = {
  "final_t":"Endziel · Satz 1.1 Dirichlet-GRH + Satz 1.2 Riemannsche Vermutung",
  "final":"★ + Proposition 1.3 ⟹ jede Nullstelle im kritischen Streifen erfüllt Re s = 1/2, einschließlich der RV für ζ(s).",
  "foot":"Quellen: Satzzählung, Formeln und Konstanten gegen sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7, geprüft; vorgelagert lsernau/grh-lean @ 72fead10. Fallen vermieden: Hauptungleichung ist m·rem (nicht mS); Überdeckung ist (1−4/b²). Diese Seite ist eine handgeschriebene Rekonstruktion.",
+}
+
+LOCALES["es"] = {
+ "title":"Hipótesis de Riemann generalizada (GRH) — Diagrama de la prueba en una página",
+ "desc":"La prueba de la hipótesis de Riemann en lenguaje natural legible: todo el diagrama de la prueba de la GRH en una página, cada parte enlazada a la sección correspondiente de la prueba original.",
+ "sub":"Reconstruido a partir de sdyy1990/riemann-hypothesis (prueba en lenguaje natural, §§1–7) · formalización previa: lsernau/grh-lean @ 72fead10 · flechas = dependencia lógica, de arriba abajo",
+ "warn":"<b>Límite de validez:</b> este diagrama presenta la cadena de prueba <b>tal como la afirma el repositorio original</b>; no es una verificación independiente. El propio repositorio declara que su texto en lenguaje natural fue generado por un LLM, <b>sin revisión de ningún matemático humano y sin garantía</b>; según afirma, lo único rigurosamente comprobado es el código Lean 4 que pasa el núcleo de Lean (solo los tres axiomas estándar, sin sorry), con reproducción independiente con-leche y reconstrucción completa desde el código fuente. No concluya, solo por esta página, que la GRH esté establecida en el sentido de la revisión por pares.",
+ "src":"Leer esta sección en la prueba original",
+ "steps":[
+  ("s1","Objetivo y primera reducción: línea crítica ⇐ no anulación a la derecha",
+   '<div class="dual"><div class="box known"><h3>Teorema 1.1 · GRH de Dirichlet</h3><p>Para todo N≥1 y todo carácter χ mód N, todo cero de L(s,χ) en 0&lt;Re s&lt;1 cumple Re s = 1/2.</p><h3>Teorema 1.2 · HR de Riemann</h3><p>ζ(s)=0, s≠1, s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>Proposición 1.3 · Ecuación funcional</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0; la no anulación en ambos lados fuerza Re s = 1/2. ζ es la función L del carácter trivial mód 1.</p><div class="formula">Basta probar ★: Re s &gt; 1/2, (χ≠1 o s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","Reducción analítica (§2): ceros ⟹ una cota unilateral para un resto primo",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · Teo. 2.1</h3><p>La transformada de Laplace del resto ponderado R<sub>q</sub> tiene a lo sumo polos simples, con residuos iguales a diferencias de órdenes de ceros de las funciones enteras E<sub>ψ</sub> y E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 Separación de twists + Landau · Lema 2.2</h3><p>Una estimación de densidad de ceros (criba grande) permite elegir d de modo que ningún twist se anule en el rectángulo: residuos ≥0 <b>sin suponer antes «ningún cero real»</b>. El lema unilateral de Landau convierte la cota en holomorfía.</p></div><div class="box build"><h3>2.4–2.5 Decaimiento base · Teo. 2.5</h3><p>|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> para todo B — solo logarítmico, <b>insuficiente</b>; hace falta un ahorro en potencia.</p></div></div><div class="box mid"><p><b>Teorema 2.3 · Criterio unilateral:</b> si R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> finalmente para <b>cada</b> d≡d₀ (mód q₀), entonces L(ρ,ψ)≠0 para Re ρ&gt;β. Todo se reduce a R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","La arena (§3): datos admisibles sobre un cuerpo CM ciclotómico",
+   '<div class="tri"><div class="box build"><h3>3.1 Parámetros y escalas · Teo. 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>La construcción esférica de Behrend da el conjunto disperso Φ<sub>b</sub>; los primos ventana de Siegel–Walfisz y el palomar del grupo de clases dan los niveles M y N.</p></div><div class="box known"><h3>Espacios, grupo y el resto · §4.1</h3><p>Objetivo V<sub>Y</sub>, d<sub>T</sub>=dim V<sub>Y</sub>; G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>; aplicaciones de Poincaré 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 Fórmula del producto (retículo torcido)</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>Escalas de error: ℰ=fa log³b, ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","Los tres pilares (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>Teorema A · §5 — Generación (cota superior)</h3><p>Las formas enteras cortas generan V<sub>X</sub><sup>ram</sup>; ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. Mecanismos: divisibilidad de derivadas del grupo formal CM, identidad balancín iterada, divisores elementales, tamaño arquimediano.</p></div><div class="box build"><h3>Teorema B · §6 — Cobertura</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) cubriendo ≥ (1 − 4/b²)d<sub>T</sub>. Mecanismos: igualdad de multiplicidades, gran brecha espectral, despliegue de Petersson, criba grande, casi isometría + voraz de Wolsey.</p></div><div class="box build"><h3>Teorema C · §7 — Cota inferior</h3><p>n ≥ (1−4/b²)d<sub>T</sub>, cov(y)≤c, ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. Mecanismos: factorización del determinante en cadena, operadores de comparación U<sub>ϑ</sub>, escisión de la traza de Galois, puente de denominadores Ribet/Taylor–Wiles, descenso de Selmer + módulos de Kisin.</p></div></div>'),
+  ("s4","La pinza (§4.3): la altura ℳ se cancela exactamente",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ al sustituir en C, d<sub>T</sub>ℳ se cancela</div><p style="text-align:center"><b>Teorema 4.2 · Desigualdad maestra (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","Recuperación del resto (§4.3): ahorro en potencia",
+   '<div class="box build"><h3>Teorema 4.3 · Cota unilateral del resto primo</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (y grande; unilateral — el criterio 2.3 solo exige eso)</div><p>δ=min(1/200, ε/7), B≥24/δ; cota en enteros y extensión a reales por variación lenta lipschitziana.</p></div>'),
+  ("s1","Cierre final (§§4.3 + 1.2)",
+   '<div class="box build"><p>Elevación del módulo q₀=18480q, d₀=q₀/2−1 ⟹ el Teorema 2.3 da L(ρ,χ̃)≠0 ⟹ factores de Euler ⟹ L(ρ,χ)≠0, es decir ★; la Proposición 1.3 concluye.</p></div>'),
+ ],
+ "final_t":"Objetivo final · Teorema 1.1 GRH de Dirichlet + Teorema 1.2 HR de Riemann",
+ "final":"★ + Proposición 1.3 ⟹ todo cero en la banda crítica cumple Re s = 1/2, incluida la HR para ζ(s).",
+ "foot":"Fuentes: números de teoremas, fórmulas y constantes verificados contra sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7; origen lsernau/grh-lean @ 72fead10. Errores evitados: la desigualdad maestra es m·rem (no mS); la cobertura es (1−4/b²). Página reconstruida a mano.",
+}
+LOCALES["yue"] = {
+ "title":"廣義黎曼猜想（GRH）· 一圖流證明圖（粤语版）",
+ "desc":"黎曼猜想證明嘅自然語言可讀版：一張圖睇晒廣義黎曼猜想證明全流程，每一部分都連結去原證明對應文段。",
+ "sub":"依 sdyy1990/riemann-hypothesis（自然語言證明 §§1–7）重構 · 上游形式化：lsernau/grh-lean @ 72fead10 · 箭頭 = 邏輯依賴，由上到下讀晒就係成條鏈",
+ "warn":"<b>正確性邊界（請先睇）：</b>呢張圖忠實呈現嘅係<b>嗰個倉庫所聲稱嘅證明鏈</b>，唔等於獨立複核。倉庫自己講明：自然語言文本係由 LLM 生成、<b>未經人類數學家審校、唔作任何保證</b>；佢話唯一經嚴格檢驗嘅，係底層 Lean 4 代碼通過 Lean 內核（只用 propext、Classical.choice、Quot.sound 三條公理，無 sorry），仲有 con-leche 重放同 803 檔案從源碼構建記錄。唔好淨係憑呢張圖就斷言 GRH 喺傳統同行評審意義上已經證明咗。",
+ "src":"喺原證明入面睇呢一節",
+ "steps":[
+  ("s1","目標同第一次歸約：臨界線 ⟸ 右半平面非零",
+   '<div class="dual"><div class="box known"><h3>定理 1.1 · Dirichlet GRH</h3><p>∀ N≥1、∀ 模 N 特徵 χ：L(s,χ) 喺 0&lt;Re s&lt;1 入面嘅零點，一定有 Re s = 1/2。</p><h3>定理 1.2 · Riemann RH</h3><p>ζ(s)=0、s≠1、s≠−2n ⟹ Re s = 1/2。</p></div><div class="box known"><h3>命題 1.3 · 函數方程歸約</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0；兩邊非零夾住 Re s = 1/2。ζ 係模 1 平凡特徵嘅 L 函數。</p><div class="formula">只需要證 ★：Re s &gt; 1/2，(χ≠1 或 s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","解析歸約（§2）：零點問題 ⟹ 素數餘項嘅單側上界",
+   '<div class="tri"><div class="box known"><h3>2.1 Mellin / Laplace · 定理 2.1</h3><p>R<sub>q</sub> 係加權素數冪餘項；佢嘅 Laplace 變換最多得單極點，留數係整 L 函數 E<sub>ψ</sub> 同 E<sub>ψχ<sub>K</sub></sub> 嘅零點階數之差。</p></div><div class="box build"><h3>2.2 扭轉分離 + Landau · 引理 2.2</h3><p>大篩零點密度可以揀 d，令全部扭轉喺矩形入面非零，留數自動 ≥0，<b>唔使預先假設「無實零點」</b>；單側 Landau 引理將單側界變成全純性。</p></div><div class="box build"><h3>2.4–2.5 底線衰減 · 定理 2.5</h3><p>∀B：|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup>——只係對數衰減，<b>唔夠</b>，一定要升級做冪節省。</p></div></div><div class="box mid"><p><b>定理 2.3 · 單側判準：</b>若果對每個 d≡d₀ (mod q₀) 最終都有 R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup>，咁 L(ρ,ψ)≠0。成件事歸結為證 R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>。</p></div>'),
+  ("s3","競技場（§3）：分圓 CM 域上面嘅容許數據",
+   '<div class="tri"><div class="box build"><h3>3.1 參數同尺度 · 定理 3.1</h3><div class="formula">18480∣q₀，d≡7 (mod 8)，K=ℚ(√−d)，E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x，x<sup>10⁶</sup>≤x₁，x₁<sup>10⁶</sup>≤b，a=xb<br>m∈[√x,2√x]，r∈[x⁵,3x⁵]，M=p₀p₁∈[b²⁰,b²²]</div><p>Behrend 球面構造俾出稀疏集 Φ<sub>b</sub>；Siegel–Walfisz 窗口素數 + 類群抽屜俾出級 M 同 N。</p></div><div class="box known"><h3>空間、群同餘項 · §4.1</h3><p>目標 V<sub>Y</sub>，d<sub>T</sub>=dim V<sub>Y</sub>；G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>；Poincaré 映射 𝒫<sub>s</sub>。</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ]，ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 扭轉格乘積公式</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>誤差尺度：ℰ=fa log³b，ℒ=fa log⁴b。</p></div></div>'),
+  ("s5","三大支柱（§§5–7）",
+   '<div class="tri"><div class="box build"><h3>定理 A · §5 — 張成（上界）</h3><p>短整形式張成 V<sub>X</sub><sup>ram</sup>，ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ。機制：形式群導數整除、迭代蹺蹺板恆等式、初等因子、阿基米德尺寸。</p></div><div class="box build"><h3>定理 B · §6 — 覆蓋</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²)，覆蓋 ≥ (1 − 4/b²)d<sub>T</sub>。機制：重數相等、大譜隙、Petersson 展開、大篩、近等距 + Wolsey 貪心。</p></div><div class="box build"><h3>定理 C · §7 — 下界</h3><p>n ≥ (1−4/b²)d<sub>T</sub>，cov(y)≤c、ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ。機制：鏈行列式分解、比較算子 U<sub>ϑ</sub>、Galois 跡分裂、Taylor–Wiles 分母橋、Selmer 下降 + Kisin 模。</p></div></div>'),
+  ("s4","夾逼同對消（§4.3）：主高度 ℳ 精確消失",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ)，ind(y) ≤ d<sub>T</sub>I₀ ⟹ 代入 C 之後 d<sub>T</sub>ℳ 對消</div><p style="text-align:center"><b>定理 4.2 · 主不等式 (*)：m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","回收餘項（§4.3）：冪節省",
+   '<div class="box build"><h3>定理 4.3 · 單側素數餘項界</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b>（y 夠大；單側上界——判準 2.3 只需要單側）</div><p>攞 δ=min(1/200, ε/7)、B≥24/δ，整數點界 C x<sup>−1/2+6δ</sup> 再用 Lipschitz 緩變性延到實變量。</p></div>'),
+  ("s1","最終閉合（§§4.3 + 1.2）",
+   '<div class="box build"><p>模升級 q₀=18480q、d₀=q₀/2−1 ⟹ 定理 2.3 俾 L(ρ,χ̃)≠0 ⟹ Euler 因子 ⟹ L(ρ,χ)≠0，即係 ★；命題 1.3 閉合兩大定理。</p></div>'),
+ ],
+ "final_t":"最終目標 · 定理 1.1 Dirichlet GRH ＋ 定理 1.2 Riemann RH",
+ "final":"★ ＋ 命題 1.3 ⟹ 所有臨界帶零點都滿足 Re s = 1/2，包括 ζ(s) 嘅 RH。",
+ "foot":"出處：定理編號、公式同常數按 sdyy1990/riemann-hypothesis 嘅 GRH_Proof_ZH.md §§1–7 核對；上游 lsernau/grh-lean @ 72fead10。易錯點：主不等式係 m·rem（唔係 mS）；覆蓋係 (1−4/b²)。本圖係原創手寫重構。",
+}
+
+LOCALES["ar"] = {
+ "title":"فرضية ريمان المعممة (GRH) — مخطط البرهان في صفحة واحدة",
+ "desc":"برهان فرضية ريمان بلغة طبيعية مقروءة: مخطط برهان فرضية ريمان المعممة كاملاً في صفحة واحدة، وكل جزء فيه مرتبط بالقسم المقابل من البرهان الأصلي.",
+ "sub":"أُعيد بناؤه من sdyy1990/riemann-hypothesis (البرهان باللغة الطبيعية، §§1–7) · الصياغة الرسمية الأصلية: lsernau/grh-lean @ 72fead10 · الأسهم = التبعية المنطقية، يُقرأ من الأعلى إلى الأسفل",
+ "warn":"<b>حدّ الصحة (يُرجى قراءته أولاً):</b> يعرض هذا المخطط سلسلة البرهان <b>كما يدّعيها المستودع الأصلي</b>؛ وهو ليس تحققاً مستقلاً. يصرّح المستودع الأصلي نفسه بأن نصّه باللغة الطبيعية مولّد بواسطة نموذج لغوي، <b>ولم يراجعه أي رياضي بشري ولا يقدّم أي ضمان</b>؛ ويدّعي أن الجزء الوحيد المفحوص بدقة هو كود Lean 4 الذي يجتاز نواة Lean (ثلاث بديهيات قياسية فقط، ودون sorry)، مع إعادة تشغيل مستقلة عبر con-leche وسجل بناء كامل من المصدر. لا تستنتج من هذه الصفحة وحدها أن فرضية ريمان المعممة قد حُسمت بمعنى مراجعة الأقران.",
+ "src":"اقرأ هذا القسم في البرهان الأصلي",
+ "steps":[
+  ("s1","الهدف والاختزال الأول: الخط الحرج ⇐ عدم الانعدام في النصف الأيمن",
+   '<div class="dual"><div class="box known"><h3>المبرهنة 1.1 · GRH لديريشليه</h3><p>لكل N≥1 ولكل حرف χ modulo N، كل صفر لـ L(s,χ) في 0&lt;Re s&lt;1 يحقق Re s = 1/2.</p><h3>المبرهنة 1.2 · فرضية ريمان</h3><p>ζ(s)=0، s≠1، s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>القضية 1.3 · المعادلة الدالية</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0؛ عدم الانعدام على الجانبين يضغط Re s إلى 1/2. وζ هي دالة L للحرف التافه modulo 1.</p><div class="formula">يكفي إثبات ★: Re s &gt; 1/2، (χ≠1 أو s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","الاختزال التحليلي (§2): الأصفار ⟹ حدّ أحادي الجانب لباقي الأعداد الأولية",
+   '<div class="tri"><div class="box known"><h3>2.1 ميلين / لابلاس · مبرهنة 2.1</h3><p>تحويل لابلاس للباقي الموزون R<sub>q</sub> له أقطاب بسيطة على الأكثر، وبقاياه فروق رتب أصفار الدالتين الكليتين E<sub>ψ</sub> و E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 فصل الالتواءات + لانداو · ليمّا 2.2</h3><p>تقدير كثافة الأصفار (الغربال الكبير) يتيح اختيار d بحيث لا ينعدم أي التواء داخل المستطيل: البقايا ≥0 <b>دون افتراض مسبق «لا صفر حقيقي»</b>. ثم يحوّل ليما لانداو أحادي الجانب الحدَّ إلى كليّة التحليل.</p></div><div class="box build"><h3>2.4–2.5 التناقص الأساسي · مبرهنة 2.5</h3><p>|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> لكل B — لوغاريتمي فقط، <b>لا يكفي</b>؛ لا بد من توفير قوة.</p></div></div><div class="box mid"><p><b>المبرهنة 2.3 · المعيار أحادي الجانب:</b> إذا كان R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> في النهاية لكل d≡d₀ (mod q₀)، فإن L(ρ,ψ)≠0 عند Re ρ&gt;β. فينحصر كل شيء في إثبات R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","الساحة (§3): بيانات مقبولة فوق حقل CM سيكلوتومي",
+   '<div class="tri"><div class="box build"><h3>3.1 المعلمات والمقاييس · مبرهنة 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>بناء بيرند الكروي يعطي المجموعة المتفرقة Φ<sub>b</sub>؛ وأعداد سيغل–والفيش النافذية وحجرة الحمام لمجموعة الأصناف يعطيان المستويين M و N.</p></div><div class="box known"><h3>الفضاءات والمجموعة والباقي · §4.1</h3><p>الهدف V<sub>Y</sub>، d<sub>T</sub>=dim V<sub>Y</sub>؛ G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>؛ تطبيقات بوانكاريه 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 صيغة الجداء للشبكة الملتوية</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>مقاييس الخطأ: ℰ=fa log³b، ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","الركائز الثلاث (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>المبرهنة A · §5 — التوليد (حد أعلى)</h3><p>الأشكال الصحيحة القصيرة تولّد V<sub>X</sub><sup>ram</sup>؛ ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. الآليات: قابلية قسمة مشتقات المجموعة الصورية CM، متطابقة الأرجوحة المتكررة، المقسمات الأولية، الحجم الأرخميدي.</p></div><div class="box build"><h3>المبرهنة B · §6 — التغطية</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) مع تغطية ≥ (1 − 4/b²)d<sub>T</sub>. الآليات: تساوي التعدديات، فجوة طيفية كبيرة، بسط بيترسون، الغربال الكبير، شبه القياس المتساوي + جشع وولسي.</p></div><div class="box build"><h3>المبرهنة C · §7 — الحد الأدنى</h3><p>n ≥ (1−4/b²)d<sub>T</sub>، cov(y)≤c، ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. الآليات: تحليل محدد السلسلة، عوامل المقارنة U<sub>ϑ</sub>، انقسام أثر غالوا، جسر المقامات ريبيه/تايلور–وايلز، هبوط سيلمر + وحدات كيسين.</p></div></div>'),
+  ("s4","الضغط والإلغاء (§4.3): الارتفاع الضخم ℳ يختفي تماماً",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ عند التعويض في C يختفي d<sub>T</sub>ℳ</div><p style="text-align:center"><b>المبرهنة 4.2 · المتراجحة الرئيسية (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","استرداد الباقي (§4.3): توفير القوة",
+   '<div class="box build"><h3>المبرهنة 4.3 · حد أحادي الجانب لباقي الأعداد الأولية</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (لـ y كبيرة؛ أحادي الجانب — المعيار 2.3 لا يحتاج إلا ذلك)</div><p>δ=min(1/200, ε/7)، B≥24/δ؛ حد عند الأعداد الصحيحة ثم تمديد إلى الحقيقي بالتغير البطيء الليبشيتزي.</p></div>'),
+  ("s1","الإغلاق النهائي (§§4.3 + 1.2)",
+   '<div class="box build"><p>رفع المقاس q₀=18480q، d₀=q₀/2−1 ⟹ المبرهنة 2.3 تعطي L(ρ,χ̃)≠0 ⟹ عوامل أويلر ⟹ L(ρ,χ)≠0، أي ★؛ والقضية 1.3 تُغلق المبرهنتين.</p></div>'),
+ ],
+ "final_t":"الهدف النهائي · المبرهنة 1.1 GRH لديريشليه + المبرهنة 1.2 فرضية ريمان",
+ "final":"★ + القضية 1.3 ⟹ كل صفر في الشريط الحرج يحقق Re s = 1/2، بما فيها فرضية ريمان لـ ζ(s).",
+ "foot":"المصادر: رُوجعت أرقام المبرهنات والصيغ والثوابت مقابل sdyy1990/riemann-hypothesis، GRH_Proof_EN.md §§1–7؛ الأصل lsernau/grh-lean @ 72fead10. أخطاء تم تجنبها: المتراجحة الرئيسية هي m·rem (وليست mS)؛ التغطية هي (1−4/b²). هذه الصفحة إعادة بناء مكتوبة يدوياً.",
+}
+LOCALES["he"] = {
+ "title":"השערת רימן המוכללת (GRH) — תרשים ההוכחה בעמוד אחד",
+ "desc":"הוכחת השערת רימן בשפה טבעית קריאה: כל תרשים הוכחת ה־GRH בעמוד אחד, וכל חלק מקושר לסעיף המתאים בהוכחה המקורית.",
+ "sub":"שוחזר מתוך sdyy1990/riemann-hypothesis (ההוכחה בשפה טבעית, §§1–7) · הפורמליזציה במעלה הזרם: lsernau/grh-lean @ 72fead10 · חצים = תלות לוגית, מלמעלה למטה",
+ "warn":"<b>גבול הנכונות (קראו תחילה):</b> תרשים זה מציג בנאמנות את שרשרת ההוכחה <b>כפי שהמאגר שבמעלה הזרם טוען לה</b>; אין זה אימות עצמאי. המאגר עצמו מצהיר שהטקסט בשפה הטבעית נוצר בידי מודל שפה, <b>לא נבדק בידי מתמטיקאי אנושי ואין עליו כל אחריות</b>; לטענתו, החלק היחיד שנבדק בקפדנות הוא קוד ה־Lean 4 העובר את גרעין Lean (שלוש אקסיומות תקניות בלבד, ללא sorry), עם שידור חוזר עצמאי ב־con-leche ויומני בנייה מלאים מהמקור. אל תסיקו מעמוד זה בלבד שה־GRH הוכרעה במובן של ביקורת עמיתים.",
+ "src":"לקרוא סעיף זה בהוכחה המקורית",
+ "steps":[
+  ("s1","המטרה והצמצום הראשון: הישר הקריטי ⇐ אי־התאפסות מימין",
+   '<div class="dual"><div class="box known"><h3>משפט 1.1 · GRH של דיריכלה</h3><p>לכל N≥1 ולכל תו χ מוד N, כל אפס של L(s,χ) בתחום 0&lt;Re s&lt;1 מקיים Re s = 1/2.</p><h3>משפט 1.2 · השערת רימן</h3><p>ζ(s)=0, s≠1, s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>טענה 1.3 · המשוואה הפונקציונלית</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0; אי־התאפסות משני הצדדים לוחצת את Re s ל־1/2. ו־ζ היא פונקציית ה־L של התו הטריוויאלי מוד 1.</p><div class="formula">די להוכיח ★: Re s &gt; 1/2, (χ≠1 או s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","צמצום אנליטי (§2): אפסים ⟹ חסם חד־צדדי לשארית ראשוניים",
+   '<div class="tri"><div class="box known"><h3>2.1 מלין / לפלס · משפט 2.1</h3><p>להתמרת לפלס של השארית המשוקללת R<sub>q</sub> יש לכל היותר קטבים פשוטים, והשאריות הן הפרשי סדרי האפסים של הפונקציות השלמות E<sub>ψ</sub> ו־E<sub>ψχ<sub>K</sub></sub>.</p></div><div class="box build"><h3>2.2 הפרדת פיתולים + לנדאו · למה 2.2</h3><p>אומדן צפיפות אפסים (נפה גדולה) מאפשר לבחור d כך שאף פיתול לא יתאפס במלבן: שאריות ≥0 <b>בלי הנחה מוקדמת «אין אפס ממשי»</b>. למת לנדאו החד־צדדית הופכת אז חסם להולומורפיות.</p></div><div class="box build"><h3>2.4–2.5 דעיכת בסיס · משפט 2.5</h3><p>|R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> לכל B — לוגריתמי בלבד, <b>לא מספיק</b>; נדרש חיסכון בחזקה.</p></div></div><div class="box mid"><p><b>משפט 2.3 · קריטריון חד־צדדי:</b> אם R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> לבסוף לכל d≡d₀ (mod q₀), אז L(ρ,ψ)≠0 עבור Re ρ&gt;β. הכול מצטמצם להוכחת R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup>.</p></div>'),
+  ("s3","הזירה (§3): נתונים קבילים מעל שדה CM ציקלוטומי",
+   '<div class="tri"><div class="box build"><h3>3.1 פרמטרים וסקלות · משפט 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>בניית הכדור של ברנד נותנת את הקבוצה הדלילה Φ<sub>b</sub>; ראשוני החלון של זיגל–וולפיש ועקרון שובך היונים של חבורת המחלקות נותנים את הרמות M ו־N.</p></div><div class="box known"><h3>מרחבים, חבורה והשארית · §4.1</h3><p>היעד V<sub>Y</sub>, d<sub>T</sub>=dim V<sub>Y</sub>; G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>; מיפויי פואנקרה 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 נוסחת המכפלה של הסריג המפותל</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>סקלות שגיאה: ℰ=fa log³b, ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","שלושת העמודים (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>משפט A · §5 — פרישה (חסם עליון)</h3><p>הצורות השלמות הקצרות פורשות את V<sub>X</sub><sup>ram</sup>; ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. מנגנונים: חלוקיות נגזרות של החבורה הפורמלית CM, זהות הנדנדה החוזרת, מחלקים אלמנטריים, גודל ארכימדי.</p></div><div class="box build"><h3>משפט B · §6 — כיסוי</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) תוך כיסוי ≥ (1 − 4/b²)d<sub>T</sub>. מנגנונים: שוויון ריבויים, פער ספקטרלי גדול, פרישת פטרסון, נפה גדולה, כמעט־איזומטריה + חמדנות וולסי.</p></div><div class="box build"><h3>משפט C · §7 — חסם תחתון</h3><p>n ≥ (1−4/b²)d<sub>T</sub>, cov(y)≤c, ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. מנגנונים: פירוק דטרמיננטת שרשרת, אופרטורי השוואה U<sub>ϑ</sub>, פיצול עקבת גלואה, גשר המכנים ריבה/טיילור–ויילס, ירידת סלמר + מודולי קיסין.</p></div></div>'),
+  ("s4","הלחיצה (§4.3): הגובה העצום ℳ מתבטל בדיוק",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ בהצבה ב־C, d<sub>T</sub>ℳ מתבטל</div><p style="text-align:center"><b>משפט 4.2 · אי־השוויון הראשי (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","שחזור השארית (§4.3): חיסכון בחזקה",
+   '<div class="box build"><h3>משפט 4.3 · חסם חד־צדדי לשארית הראשוניים</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (עבור y גדול; חד־צדדי — הקריטריון 2.3 דורש רק זאת)</div><p>δ=min(1/200, ε/7), B≥24/δ; חסם בנקודות שלמות והרחבה לממשיים בשונות אטית ליפשיצית.</p></div>'),
+  ("s1","סגירה סופית (§§4.3 + 1.2)",
+   '<div class="box build"><p>הרמת המודולוס q₀=18480q, d₀=q₀/2−1 ⟹ משפט 2.3 נותן L(ρ,χ̃)≠0 ⟹ גורמי אוילר ⟹ L(ρ,χ)≠0, כלומר ★; טענה 1.3 סוגרת את שני המשפטים.</p></div>'),
+ ],
+ "final_t":"המטרה הסופית · משפט 1.1 GRH של דיריכלה + משפט 1.2 השערת רימן",
+ "final":"★ + טענה 1.3 ⟹ כל אפס ברצועה הקריטית מקיים Re s = 1/2, כולל השערת רימן עבור ζ(s).",
+ "foot":"מקורות: מספרי המשפטים, הנוסחאות והקבועים נבדקו מול sdyy1990/riemann-hypothesis, GRH_Proof_EN.md §§1–7; במעלה הזרם lsernau/grh-lean @ 72fead10. מלכודות שנמנעו: אי־השוויון הראשי הוא m·rem (לא mS); הכיסוי הוא (1−4/b²). עמוד זה הוא שחזור ידני מקורי.",
+}
+LOCALES["ug"] = {
+ "title":"ئومۇملاشقان رىمان پەرەزى (GRH) — بىر بەتلىك ئىسپات دىئاگراممىسى",
+ "desc":"رىمان پەرەزىنىڭ تەبىئىي تىلدا ئوقۇشقا قولايلىق ئىسپاتى: GRH ئىسپاتىنىڭ تولۇق جەريانى بىر بەتتە، ھەر بىر قىسمى ئەسلى ئىسپاتنىڭ مۇناسىپ بۆلىكىگە ئۇلانغان.",
+ "sub":"sdyy1990/riemann-hypothesis (تەبىئىي تىلدىكى ئىسپات، §§1–7) دىن قايتا قۇرۇلدى · ئېقىم ئۈستىدىكى رەسمىيلەشتۈرۈش: lsernau/grh-lean @ 72fead10 · يا ئوقلىرى = لوگىكىلىق باغلىنىش، ئۈستىدىن ئاستىغا ئوقۇلىدۇ",
+ "warn":"<b>توغرىلىق چېكى (ئاۋۋال ئوقۇڭ):</b> بۇ دىئاگرامما <b>ئېقىم ئۈستىدىكى ئامبار ئېيتىۋاتقان ئىسپات زەنجىرىنى</b> سادىقلىق بىلەن كۆرسىتىدۇ؛ بۇ مۇستەقىل تەكشۈرۈش ئەمەس. ئامبارنىڭ ئۆزى شۇنى بايان قىلىدۇكى، ئۇنىڭ تەبىئىي تىلدىكى تېكىستى چوڭ تىل مودېلى تەرىپىدىن ھاسىل قىلىنغان، <b>ھېچقانداق ئىنسان ماتېماتىك تەرىپىدىن تەكشۈرۈلمىگەن، كاپالىتى يوق</b>; ئۇنىڭ ئېيتىشىچە، قاتتىق تەكشۈرۈلگەن بىردىنبىر قىسىم — Lean يادروسىدىن ئۆتىدىغان Lean 4 كودى (پەقەت ئۈچ ئۆلچەملىك ئاكسىيوم، sorry يوق)، con-leche قايتا قوزغىتىش ۋە مەنبەدىن تولۇق قۇرۇش خاتىرىسى بار. پەقەت بۇ بەتكە تايىنىپ، GRH نىڭ تەڭداش باھالاش مەنىسىدە ئىسپاتلاندى دېمەڭ.",
+ "src":"بۇ بۆلەكنى ئەسلى ئىسپاتتا ئوقۇڭ",
+ "steps":[
+  ("s1","نىشان ۋە بىرىنچى قىسقارتىش: كرىتىك سىزىق ⇐ ئوڭ يېرىم تەكشىلىكتە نۆل بولماسلىق",
+   '<div class="dual"><div class="box known"><h3>تېئورېما 1.1 · دىرىخلې GRH</h3><p>ھەر قانداق N≥1 ۋە ھەر قانداق خاراكتېر χ mod N ئۈچۈن، L(s,χ) نىڭ 0&lt;Re s&lt;1 دىكى ھەر بىر نۆلى Re s = 1/2 نى قانائەتلەندۈرىدۇ.</p><h3>تېئورېما 1.2 · رىمان پەرەزى</h3><p>ζ(s)=0، s≠1، s≠−2n ⟹ Re s = 1/2.</p></div><div class="box known"><h3>تەكلىپ 1.3 · فۇنكسىيە تەڭلىمىسى</h3><p>L(s,χ)=0 ⟹ L(1−s,χ⁻¹)=0؛ ئىككى تەرەپتىكى نۆل بولماسلىق Re s نى 1/2 غا قىسىدۇ. ζ بولسا mod 1 تىرىۋىيال خاراكتېرنىڭ L فۇنكسىيەسى.</p><div class="formula">★ نى ئىسپاتلاش يېتەرلىك: Re s &gt; 1/2، (χ≠1 ياكى s≠1) ⟹ L(s, χ) ≠ 0</div></div></div>'),
+  ("s2","ئانالىتىك قىسقارتىش (§2): نۆللەر ⟹ باش سان قالدۇقىنىڭ بىر تەرەپلىك چېكى",
+   '<div class="tri"><div class="box known"><h3>2.1 مېللىن / لاپلاس · تېئورېما 2.1</h3><p>ئېغىرلىقلىق باش سان دەرىجە قالدۇقى R<sub>q</sub> نىڭ لاپلاس ئۆزگەرتىشىدە كۆپ بولغاندا ئاددىي قۇتۇپلار بار، قالدۇقلىرى پۈتۈن L فۇنكسىيەلىرى E<sub>ψ</sub> ۋە E<sub>ψχ<sub>K</sub></sub> نىڭ نۆل تەرتىپلىرىنىڭ پەرقى.</p></div><div class="box build"><h3>2.2 بۇرمىلاشنى ئايرىش + لاندائۇ · لېمما 2.2</h3><p>نۆل زىچلىق باھاسى (چوڭ ئەلگەك) d نى تاللاپ، بارلىق بۇرمىلاشلارنى تىك تۆت بۇلۇڭ ئىچىدە نۆل بولمايدىغان قىلىدۇ: قالدۇقلار ≥0 بولىدۇ، <b>«ھەقىقىي نۆل يوق» دەپ ئالدىن پەرەز قىلماي تۇرۇپ</b>. لاندائۇنىڭ بىر تەرەپلىك لېمماسى بىر تەرەپلىك چەكنى تولۇق ئانالىتىكلىققا ئايلاندۇرىدۇ.</p></div><div class="box build"><h3>2.4–2.5 ئاساسىي تۆۋەنلەش · تېئورېما 2.5</h3><p>ھەر قانداق B ئۈچۈن |R<sub>q</sub>(y)|≤(log y)<sup>−B</sup> — پەقەت لوگارىفمىلىق، <b>يېتەرلىك ئەمەس</b>؛ دەرىجە تېجەش زۆرۈر.</p></div></div><div class="box mid"><p><b>تېئورېما 2.3 · بىر تەرەپلىك ئۆلچەم:</b> ئەگەر ھەر بىر d≡d₀ (mod q₀) ئۈچۈن ئاخىرىدا R<sub>q₀</sub>(y) ≤ y<sup>β−1</sup> بولسا، ئۇنداقتا Re ρ&gt;β دە L(ρ,ψ)≠0. ھەممە ئىش R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup> نى ئىسپاتلاشقا قىسقىرىدۇ.</p></div>'),
+  ("s3","مەيدان (§3): سىكلوتومىك CM مەيدانى ئۈستىدىكى قوبۇل قىلغىلى بولىدىغان سانلار",
+   '<div class="tri"><div class="box build"><h3>3.1 پارامېتىرلار ۋە كۆلەملەر · تېئورېما 3.1</h3><div class="formula">18480∣q₀, d≡7 (mod 8), K=ℚ(√−d), E=K(ζ<sub>q₁</sub>)<br>(log b)<sup>100</sup>≤x, x<sup>10⁶</sup>≤x₁, x₁<sup>10⁶</sup>≤b, a=xb<br>m∈[√x,2√x], r∈[x⁵,3x⁵], M=p₀p₁∈[b²⁰,b²²]</div><p>بېھرېندنىڭ شار قۇرۇلمىسى شالاڭ توپ Φ<sub>b</sub> نى بېرىدۇ؛ زىگېل–ۋال فىش كۆزنەك باش سانلىرى ۋە سىنىپ گۇرۇپپىسى كەپتەر ئۇۋىسى دەرىجە M ۋە N نى بېرىدۇ.</p></div><div class="box known"><h3>بوشلۇقلار، گۇرۇپپا ۋە قالدۇق · §4.1</h3><p>نىشان V<sub>Y</sub>، d<sub>T</sub>=dim V<sub>Y</sub>؛ G ≅ GL<sub>r</sub>(𝔽<sub>p₀</sub>)<sup>f</sup>×GL<sub>r</sub>(𝔽<sub>p₁</sub>)<sup>f</sup>؛ پوانكارې خەرىتىلىرى 𝒫<sub>s</sub>.</p><div class="formula">rem = a[ |Φ<sub>b</sub>|(R<sub>q₀</sub>(x)−R<sub>q₀</sub>(x₁)) + |Φ<sub>a</sub>|R₁(x₁) ], ℳ = mk·dir ≥ x⁴fa</div></div><div class="box known"><h3>3.4 بۇرمىلانغان رېشاتكا كۆپەيتمە فورمۇلاسى</h3><div class="formula">0 ≤ c + 2δ + n′(b<sub>short</sub>+b<sub>denom</sub>) + b<sub>volume</sub></div><p>خاتالىق كۆلەملىرى: ℰ=fa log³b، ℒ=fa log⁴b.</p></div></div>'),
+  ("s5","ئۈچ تۈۋرۈك (§§5–7)",
+   '<div class="tri"><div class="box build"><h3>تېئورېما A · §5 — يېيىش (ئۈستۈنكى چەك)</h3><p>قىسقا پۈتۈن شەكىللەر V<sub>X</sub><sup>ram</sup> نى يېيىدۇ؛ ind(y) ≤ |S|·dim V<sub>X</sub><sup>ram</sup>·2ℰ. مېخانىزملىرى: CM رەسمىي گۇرۇپپا تۇغۇندى بۆلۈنۈشچانلىقى، تەكرارلىنىدىغان سېساۋ ئوخشاشلىقى، ئېلېمېنتار بۆلگۈچىلەر، ئارخىمېد چوڭلۇقى.</p></div><div class="box build"><h3>تېئورېما B · §6 — قاپلاش</h3><p>|S|·dim V<sub>X</sub><sup>ram</sup> ≤ 5 d<sub>T</sub> log(1+2b²) بولۇپ، ≥ (1 − 4/b²)d<sub>T</sub> نى قاپلايدۇ. مېخانىزملىرى: كۆپ قاتلىنىش تەڭلىكى، چوڭ سپېكترال بوشلۇق، پېتېرسون يېيىش، چوڭ ئەلگەك، يېقىن ئىزومېتىرىيە + ۋولسىي ئاچكۆزلۈكى.</p></div><div class="box build"><h3>تېئورېما C · §7 — تۆۋەنكى چەك</h3><p>n ≥ (1−4/b²)d<sub>T</sub>، cov(y)≤c، ind(y)≤δ ⟹ d<sub>T</sub>(ℳ − 3ℒ) ≤ c + 2δ. مېخانىزملىرى: زەنجىر دېتېرمىنانت ئامىللاش، سېلىشتۇرۇش مەشغۇلاتچىلىرى U<sub>ϑ</sub>، گالوا ئىز بۆلۈش، رىبېت/تېيلور–ۋايلس مەخرەج كۆۋرۈكى، سېلمېر چۈشۈش + كىسىن مودۇللىرى.</p></div></div>'),
+  ("s4","قىسىش ۋە بىكار قىلىش (§4.3): غايەت زور ئېگىزلىك ℳ دەل يوقىلىدۇ",
+   '<div class="box build"><div class="formula">cov(y) ≤ n(ℳ − m·rem + ℒ), ind(y) ≤ d<sub>T</sub>I₀ ⟹ C غا قويغاندا d<sub>T</sub>ℳ بىكار بولىدۇ</div><p style="text-align:center"><b>تېئورېما 4.2 · ئاساسىي تەڭسىزلىك (*): m · rem ≤ f a log⁵ b</b></p></div>'),
+  ("s4","قالدۇقنى قايتۇرۇش (§4.3): دەرىجە تېجەش",
+   '<div class="box build"><h3>تېئورېما 4.3 · باش سان قالدۇقىنىڭ بىر تەرەپلىك چېكى</h3><div class="formula"><b>R<sub>q₀</sub>(y) ≤ y<sup>−1/2+ε</sup></b> (چوڭ y ئۈچۈن؛ بىر تەرەپلىك — ئۆلچەم 2.3 پەقەت شۇنى تەلەپ قىلىدۇ)</div><p>δ=min(1/200, ε/7)، B≥24/δ؛ پۈتۈن سان نۇقتىلىرىدىكى چەك، ئاندىن لىپشىتس ئاستا ئۆزگىرىش بىلەن ھەقىقىي سانغا كېڭەيتىلىدۇ.</p></div>'),
+  ("s1","ئاخىرقى يېپىش (§§4.3 + 1.2)",
+   '<div class="box build"><p>مودۇل كۆتۈرۈش q₀=18480q، d₀=q₀/2−1 ⟹ تېئورېما 2.3 دىن L(ρ,χ̃)≠0 ⟹ ئېيلېر ئامىللىرى ⟹ L(ρ,χ)≠0، يەنى ★؛ تەكلىپ 1.3 ئىككى تېئورېمىنى ياپىدۇ.</p></div>'),
+ ],
+ "final_t":"ئاخىرقى نىشان · تېئورېما 1.1 دىرىخلې GRH + تېئورېما 1.2 رىمان پەرەزى",
+ "final":"★ + تەكلىپ 1.3 ⟹ كرىتىك بەلۋاغدىكى ھەر بىر نۆل Re s = 1/2 نى قانائەتلەندۈرىدۇ، ζ(s) نىڭ رىمان پەرەزىنىمۇ ئۆز ئىچىگە ئالىدۇ.",
+ "foot":"مەنبەلەر: تېئورېما نومۇرلىرى، فورمۇلالار ۋە تۇراقلىقلار sdyy1990/riemann-hypothesis، GRH_Proof_EN.md §§1–7 بىلەن سېلىشتۇرۇپ تەكشۈرۈلدى؛ ئېقىم ئۈستى lsernau/grh-lean @ 72fead10. ئالدىنى ئالغان خاتالىقلار: ئاساسىي تەڭسىزلىك m·rem (mS ئەمەس)؛ قاپلاش (1−4/b²). بۇ بەت قولدا يېزىلغان ئەسلى قايتا قۇرۇش.",
 }
 
 def main():
