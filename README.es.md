@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粵語](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # Hipótesis de Riemann generalizada — Diagrama de la prueba
 
@@ -16,12 +16,12 @@ Cadena de crédito: exposición en lenguaje natural [sdyy1990/riemann-hypothesis
 
 **Sitio:** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/ (también en *About → Website* de este repositorio)
 
-El sitio presenta el diagrama en **11 idiomas** — English, 简体中文, 繁體中文, 粤语, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (el árabe, el hebreo y el uigur se muestran en espejo, de derecha a izquierda). La pasarela encamina a cada visitante automáticamente, en este orden de prioridad (del lado del cliente, pues GitHub Pages es estático):
+El sitio presenta el diagrama en **11 idiomas** — English, 简体中文, 繁體中文, 粵語, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (el árabe, el hebreo y el uigur se muestran en espejo, de derecha a izquierda). La pasarela encamina a cada visitante automáticamente, en este orden de prioridad (del lado del cliente, pues GitHub Pages es estático):
 
 1. **Elección manual guardada** — siempre prioritaria;
 2. **Idioma del navegador / del dispositivo** — si algún idioma preferido del sistema está entre los admitidos para el encaminamiento automático, el visitante va directamente a él y se salta la capa IP (el uigur es la excepción: nunca se selecciona automáticamente, solo con un clic manual);
 3. **Detección de VPN** — si la conexión se detecta como VPN/proxy/Tor (marcas de inteligencia IP, o zona horaria de China continental combinada con una IP de salida fuera de China), el visitante es dirigido al **chino simplificado**, antes de cualquier encaminamiento por país IP;
-4. **País IP** — Francia → Français; Alemania, Austria → Deutsch; China continental → 简体中文; Hong Kong, Macao → 粤语 (cantonés, en caracteres tradicionales); Taiwán → 繁體中文; Japón → 日本語; **España y Sudamérica (excepto Brasil) → Español**; Israel → עברית; países de lengua árabe oficial de Oriente Medio y el Norte de África → العربية;
+4. **País IP** — Francia → Français; Alemania, Austria → Deutsch; China continental → 简体中文; Hong Kong, Macao → 粵語 (cantonés, en caracteres tradicionales); Taiwán → 繁體中文; Japón → 日本語; **España y Sudamérica (excepto Brasil) → Español**; Israel → עברית; países de lengua árabe oficial de Oriente Medio y el Norte de África → العربية;
 5. **Por defecto** — todos los demás casos → English.
 
 El selector manual de cada página prevalece siempre sobre el encaminamiento automático (la elección se recuerda). Nota: en un alojamiento puramente estático, la detección de VPN es de mejor esfuerzo: una salida VPN bien disimulada puede no ser marcada.

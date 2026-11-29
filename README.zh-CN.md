@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粵語](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # 广义黎曼猜想 — 证明图
 
@@ -16,12 +16,12 @@
 
 **网址：** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/（亦见本仓库 About → Website）
 
-网站以 **11 种语言**呈现这张一页证明图——English、简体中文、繁體中文、粤语、日本語、Français、Deutsch、Español、العربية、עברית、ئۇيغۇرچە（阿拉伯语、希伯来语、维吾尔语界面为从右到左镜像）。网关按以下优先级自动分流（GitHub Pages 为静态托管，故为客户端检测）：
+网站以 **11 种语言**呈现这张一页证明图——English、简体中文、繁體中文、粵語、日本語、Français、Deutsch、Español、العربية、עברית、ئۇيغۇرچە（阿拉伯语、希伯来语、维吾尔语界面为从右到左镜像）。网关按以下优先级自动分流（GitHub Pages 为静态托管，故为客户端检测）：
 
 1. **已保存的手动选择**优先；
 2. **浏览器/设备系统语言**：若系统首选语言在自动分流支持的语言之内，直接跳对应语言，跳过 IP 层（维吾尔语例外：永不自动选择，只能手动点击 ئۇيغۇرچە）；
 3. **VPN 检测**：若检测到 VPN/代理/Tor（IP 情报标记，或中国大陆时区 + 非中国出口 IP），在 IP 国家识别之前先跳**简体中文**；
-4. **IP 国家**：法国 → 法语；德国、奥地利 → 德语；中国大陆 → 简体中文；香港、澳门 → 粤语（繁体字书写）；台湾 → 繁體中文；日本 → 日语；西班牙及南美洲（巴西除外）→ 西班牙语；以色列 → 希伯来语；中东、北非阿拉伯语官方国家 → 阿拉伯语；
+4. **IP 国家**：法国 → 法语；德国、奥地利 → 德语；中国大陆 → 简体中文；香港、澳门 → 粵語（繁体字书写）；台湾 → 繁體中文；日本 → 日语；西班牙及南美洲（巴西除外）→ 西班牙语；以色列 → 希伯来语；中东、北非阿拉伯语官方国家 → 阿拉伯语；
 5. **默认**：其他情况 → 英语。
 
 每页都有手动语言切换，并会覆盖自动分流（选择会被记住）。注：静态托管下 VPN 检测只能尽力而为，伪装良好的 VPN 出口可能无法被标记。

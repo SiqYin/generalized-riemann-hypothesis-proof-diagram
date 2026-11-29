@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粵語](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # Verallgemeinerte Riemannsche Vermutung — Beweisdiagramm
 
@@ -16,12 +16,12 @@ Danksagungskette: natürlichsprachige Darstellung [sdyy1990/riemann-hypothesis](
 
 **Website:** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/ (auch unter *About → Website* dieses Repositorys)
 
-Die Seite präsentiert das einseitige Diagramm in **11 Sprachen** — English, 简体中文, 繁體中文, 粤语, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (Arabisch, Hebräisch und Uigurisch werden gespiegelt, von rechts nach links, dargestellt). Das Gateway leitet jede Besucherin und jeden Besucher automatisch weiter, in dieser Prioritätsreihenfolge (clientseitig, da GitHub Pages statisch ist):
+Die Seite präsentiert das einseitige Diagramm in **11 Sprachen** — English, 简体中文, 繁體中文, 粵語, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (Arabisch, Hebräisch und Uigurisch werden gespiegelt, von rechts nach links, dargestellt). Das Gateway leitet jede Besucherin und jeden Besucher automatisch weiter, in dieser Prioritätsreihenfolge (clientseitig, da GitHub Pages statisch ist):
 
 1. **Gespeicherte manuelle Wahl** — immer vorrangig;
 2. **Browser-/Gerätesprache** — gehört eine bevorzugte Systemsprache zu den sechs angebotenen, geht es direkt dorthin, die IP-Ebene wird übersprungen;
 3. **VPN-Erkennung** — wird die Verbindung als VPN/Proxy/Tor erkannt (IP-Intelligenz-Markierungen oder Festlandchina-Zeitzone kombiniert mit einer Nicht-China-Ausgangs-IP), geht es vor jeder IP-Länderweiterleitung zu **简体中文**;
-4. **IP-Land** — Frankreich → Français; Deutschland, Österreich → Deutsch; Festlandchina → 简体中文; Hongkong, Macau → 粤语 (Kantonesisch, in traditionellen Zeichen); Taiwan → 繁體中文; Japan → 日本語; Spanien und Südamerika (außer Brasilien) → Español; Israel → עברית; arabischsprachige Länder des Nahen Ostens und Nordafrikas → العربية;
+4. **IP-Land** — Frankreich → Français; Deutschland, Österreich → Deutsch; Festlandchina → 简体中文; Hongkong, Macau → 粵語 (Kantonesisch, in traditionellen Zeichen); Taiwan → 繁體中文; Japan → 日本語; Spanien und Südamerika (außer Brasilien) → Español; Israel → עברית; arabischsprachige Länder des Nahen Ostens und Nordafrikas → العربية;
 5. **Standard** — alle übrigen Fälle → English.
 
 Der manuelle Sprachumschalter auf jeder Seite hat immer Vorrang vor der automatischen Weiterleitung (die Wahl wird gespeichert). Hinweis: Bei rein statischem Hosting ist die VPN-Erkennung nur bestmöglich — ein gut getarnter VPN-Ausgang wird möglicherweise nicht markiert.

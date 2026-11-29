@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粵語](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # Hypothèse de Riemann généralisée — Schéma de preuve
 
@@ -16,12 +16,12 @@ Chaîne de crédit : exposition en langage naturel [sdyy1990/riemann-hypothesis]
 
 **Site :** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/ (aussi dans *About → Website* de ce dépôt)
 
-Le site présente le schéma en **11 langues** — English, 简体中文, 繁體中文, 粤语, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (l’arabe, l’hébreu et l’ouïghour sont affichés en miroir, de droite à gauche). La passerelle aiguille chaque visiteur automatiquement, dans cet ordre de priorité (côté client, GitHub Pages étant statique) :
+Le site présente le schéma en **11 langues** — English, 简体中文, 繁體中文, 粵語, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە (l’arabe, l’hébreu et l’ouïghour sont affichés en miroir, de droite à gauche). La passerelle aiguille chaque visiteur automatiquement, dans cet ordre de priorité (côté client, GitHub Pages étant statique) :
 
 1. **Choix manuel enregistré** — toujours prioritaire ;
 2. **Langue du navigateur / de l’appareil** — si l’une des langues système préférées fait partie des six proposées, le visiteur y va directement et la couche IP est sautée ;
 3. **Détection VPN** — si la connexion est détectée comme VPN/proxy/Tor (marqueurs d’intelligence IP, ou fuseau horaire de Chine continentale combiné à une IP de sortie hors de Chine), le visiteur est dirigé vers le **chinois simplifié**, avant tout aiguillage par pays IP ;
-4. **Pays IP** — France → Français ; Allemagne, Autriche → Deutsch ; Chine continentale → 简体中文 ; Hong Kong, Macao → 粤语 (cantonais, en caractères traditionnels) ; Taïwan → 繁體中文 ; Japon → 日本語 ; Espagne et Amérique du Sud (hors Brésil) → Español ; Israël → עברית ; pays arabophones du Moyen-Orient et d’Afrique du Nord → العربية ;
+4. **Pays IP** — France → Français ; Allemagne, Autriche → Deutsch ; Chine continentale → 简体中文 ; Hong Kong, Macao → 粵語 (cantonais, en caractères traditionnels) ; Taïwan → 繁體中文 ; Japon → 日本語 ; Espagne et Amérique du Sud (hors Brésil) → Español ; Israël → עברית ; pays arabophones du Moyen-Orient et d’Afrique du Nord → العربية ;
 5. **Par défaut** — tous les autres cas → English.
 
 Le sélecteur manuel présent sur chaque page l’emporte toujours sur l’aiguillage automatique (le choix est mémorisé). Remarque : sur un hébergement purement statique, la détection VPN est au mieux des efforts — une sortie VPN bien déguisée peut ne pas être marquée.
