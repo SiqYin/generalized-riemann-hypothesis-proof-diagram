@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # 廣義黎曼猜想 — 證明圖
 
@@ -16,12 +16,12 @@
 
 **網址：** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/（亦見本倉庫 About → Website）
 
-網站以 **6 種語言**呈現這張一頁證明圖——English、简体中文、繁體中文、日本語、Français、Deutsch。網關按以下優先級自動分流（GitHub Pages 為靜態託管，故為客戶端檢測）：
+網站以 **11 種語言**呈現這張一頁證明圖——English、简体中文、繁體中文、粤语、日本語、Français、Deutsch、Español、العربية、עברית、ئۇيغۇرچە（阿拉伯語、希伯來語、維吾爾語介面為由右到左鏡像）。網關按以下優先級自動分流（GitHub Pages 為靜態託管，故為客戶端檢測）：
 
 1. **已保存的手動選擇**優先；
-2. **瀏覽器/設備系統語言**：若系統首選語言在六種之內，直接跳對應語言，跳過 IP 層；
+2. **瀏覽器/設備系統語言**：若系統首選語言在自動分流支持的語言之內，直接跳對應語言，跳過 IP 層（維吾爾語例外：永不自動選擇，只能手動點擊 ئۇيغۇرچە）；
 3. **VPN 檢測**：若檢測到 VPN/代理/Tor（IP 情報標記，或中國大陸時區 + 非中國出口 IP），在 IP 國家識別之前先跳**简体中文**；
-4. **IP 國家**：法國 → 法語；德國、奧地利 → 德語；中國大陸 → 简体中文；香港、澳門、台灣 → 繁體中文；日本 → 日語；
+4. **IP 國家**：法國 → 法語；德國、奧地利 → 德語；中國大陸 → 简体中文；香港、澳門 → 粤语（繁體字書寫）；台灣 → 繁體中文；日本 → 日語；西班牙及南美洲（巴西除外）→ 西班牙語；以色列 → 希伯來語；中東、北非阿拉伯語官方國家 → 阿拉伯語；
 5. **默認**：其他情況 → 英語。
 
 每頁都有手動語言切換，並會覆蓋自動分流（選擇會被記住）。注：靜態託管下 VPN 檢測只能盡力而為，偽裝良好的 VPN 出口可能無法被標記。
@@ -44,8 +44,8 @@ Riemann hypothesis proof · Riemann hypothesis natural language proof · readabl
 
 ## 📁 結構
 
-- `docs/`——GitHub Pages 站點：`index.html` 為語言網關；`en/`、`zh-cn/`、`zh-tw/`、`ja/`、`fr/`、`de/` 為六種語言的證明圖。
-- `tools/build_site.py`——手寫的站點生成器，六種語言由同一源碼生成、保持同步。
+- `docs/`——GitHub Pages 站點：`index.html` 為語言網關；`en/`、`zh-cn/`、`zh-tw/`、`yue/`、`ja/`、`fr/`、`de/`、`es/`、`ar/`、`he/`、`ug/` 為十一種語言的證明圖。
+- `tools/build_site.py`——手寫的站點生成器，十一種語言由同一源碼生成、保持同步。
 
 ## 許可與署名
 

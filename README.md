@@ -1,4 +1,4 @@
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [繁體中文](./README.zh-TW.md) · [粤语](./README.yue.md) · [日本語](./README.ja.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Español](./README.es.md) · [العربية](./README.ar.md) · [עברית](./README.he.md) · [ئۇيغۇرچە](./README.ug.md)
 
 # Generalized Riemann Hypothesis — Proof Diagram
 
@@ -16,12 +16,12 @@ Upstream chain of credit: natural-language exposition by [sdyy1990/riemann-hypot
 
 **Website:** https://siqyin.github.io/generalized-riemann-hypothesis-proof-diagram/ (also set in this repository's *About → Website*)
 
-The hosted page presents the one-page proof diagram in **6 languages** — English, 简体中文, 繁體中文, 日本語, Français, Deutsch. The gateway routes each visitor automatically, in this priority order (client-side, because GitHub Pages is static):
+The hosted page presents the one-page proof diagram in **11 languages** — English, 简体中文, 繁體中文, 粤语, 日本語, Français, Deutsch, Español, العربية, עברית, ئۇيغۇرچە. The gateway routes each visitor automatically, in this priority order (client-side, because GitHub Pages is static):
 
 1. **Saved manual choice** — a language the visitor previously picked always wins.
-2. **Browser/device system language** — if any preferred system language is one of the six offered (English, 中文, 日本語, Français, Deutsch), the visitor goes straight to it (简体 for `zh-CN`/`zh-Hans`, 繁體 for `zh-TW`/`zh-HK`/`zh-Hant`, etc.) and the IP layer is skipped entirely.
+2. **Browser/device system language** — if any preferred system language is one of the languages offered for auto-routing (English, 中文, 粤语, 日本語, Français, Deutsch, Español, العربية, עברית), the visitor goes straight to it (简体 for `zh-CN`/`zh-Hans`, 繁體 for `zh-TW`/`zh-Hant`, 粤语 for `yue`/`zh-HK`/`zh-MO`, etc.) and the IP layer is skipped entirely. **Uyghur is the one exception: it is never auto-selected** — it is available only by manually clicking ئۇيغۇرچە.
 3. **VPN detection** — if the connection is detected as VPN/proxy/Tor (IP-intelligence flags, or a mainland-China timezone combined with a non-China exit IP), the visitor is routed to **简体中文**, before any IP-country routing.
-4. **IP country** — France → Français; Germany, Austria → Deutsch; Mainland China → 简体中文; Hong Kong, Macau, Taiwan → 繁體中文; Japan → 日本語.
+4. **IP country** — France → Français; Germany, Austria → Deutsch; Mainland China → 简体中文; Hong Kong, Macau → 粤语 (Cantonese, written in Traditional characters); Taiwan → 繁體中文; Japan → 日本語; Spain and South America except Brazil → Español; Israel → עברית; Arab-official countries of the Middle East and North Africa → العربية.
 5. **Default** — all other cases → English.
 
 A manual language switcher is on every page and always overrides the automatic routing (the choice is remembered). Note: on a purely static host, VPN detection is best-effort — a well-disguised VPN exit may not be flagged.
@@ -44,7 +44,7 @@ Riemann hypothesis proof · Riemann hypothesis natural language proof · readabl
 
 ## 📁 Layout
 
-- `docs/` — GitHub Pages site: `index.html` is the IP-language gateway; `en/`, `zh-cn/`, `zh-tw/`, `ja/`, `fr/`, `de/` hold the six language versions of the diagram.
+- `docs/` — GitHub Pages site: `index.html` is the language gateway; `en/`, `zh-cn/`, `zh-tw/`, `yue/`, `ja/`, `fr/`, `de/`, `es/`, `ar/`, `he/`, `ug/` hold the eleven language versions of the diagram (Arabic, Hebrew and Uyghur are mirrored right-to-left).
 - `tools/build_site.py` — the hand-written generator that builds the site (content, links, gateway) from one source, so all six languages stay in sync.
 
 ## License & attribution
